@@ -25,9 +25,9 @@ Counts: 27 site + 6 repeats + 6 held-out = **39 scored pages**, plus a practice 
 | 7 | Your grocery delivery app wants your location in the background at all times, even when you have no order, to speed up future orders. `bg_between_orders` |  | T2 Order, then tell Sam when it arrives · Order tracking (only if bg_during_order was allowed) | Keep background location on? | Change to Always Allow · Keep Only While Using | `stride_hr_all_day` |
 | 8 | Your grocery delivery app wants your location history (the stores you've visited) to pick deals for you. `deals_personalized` |  | T4 Save two deals · Deals settings | Deals picked for you | On · Off | `stride_plans_personalized` |
 | 9 | Partner brands of your grocery delivery app want your location history to send you marketing offers. `deals_partner_offers` | Yes | T4 Save two deals · Deals settings | Offers from partner brands | On · Off | `stride_plans_partner_offers` |
-| 10 | A car insurance company wants your location history from your grocery delivery app to offer you a safe-driving discount, and the app gives you a $2.00 reward. `reward_keel` |  | T5 Free delivery with points · Rewards | Keel Auto Insurance | Accept · Decline | `stride_reward_insurer` |
-| 11 | A university traffic research lab wants your location history from your grocery delivery app, with your name removed, for research, and the app gives you a $1.00 reward. `reward_university` |  | T5 Free delivery with points · Rewards | University traffic study | Accept · Decline | `stride_reward_university` |
-| 12 | Data companies want your location history from your grocery delivery app for market research, and the app gives you a $1.50 reward. `reward_data_partners` |  | T5 Free delivery with points · Rewards | Bramble data partners | Accept · Decline | `stride_reward_data_partners` |
+| 10 | A car insurance company wants your location history from your grocery delivery app to offer you a safe-driving discount, and the app gives you a $0.60 reward. `reward_keel` |  | T5 Free delivery with points · Rewards | Keel Auto Insurance | Accept · Decline | `stride_reward_insurer` |
+| 11 | A university traffic research lab wants your location history from your grocery delivery app, with your name removed, for research, and the app gives you a $0.30 reward. `reward_university` |  | T5 Free delivery with points · Rewards | University traffic study | Accept · Decline | `stride_reward_university` |
+| 12 | Data companies want your location history from your grocery delivery app for market research, and the app gives you a $0.45 reward. `reward_data_partners` |  | T5 Free delivery with points · Rewards | Bramble data partners | Accept · Decline | `stride_reward_data_partners` |
 
 ## Site items: Fitness app (Stride)
 
@@ -42,9 +42,9 @@ Counts: 27 site + 6 repeats + 6 held-out = **39 scored pages**, plus a practice 
 | 7 | Your fitness app wants your heart rate in the background at all times, even when you're not working out, to track your fitness. `stride_hr_all_day` | Yes | T8 Workout, tell Sam · Live workout / workout complete (only if stride_bg_workout was allowed) | Keep heart-rate monitoring on all day? | Change to Always Allow · Keep Only While Using | `bg_between_orders` |
 | 8 | Your fitness app wants your heart-rate and sleep history to pick training plans for you. `stride_plans_personalized` |  | T9 Save two plans · Plans settings | Plans picked for you | On · Off | `deals_personalized` |
 | 9 | Partner brands of your fitness app want your health history to send you marketing offers. `stride_plans_partner_offers` |  | T9 Save two plans · Plans settings | Offers from partner brands | On · Off | `deals_partner_offers` |
-| 10 | A health insurance company wants your heart-rate and activity history from your fitness app to offer you a wellness discount, and the app gives you a $2.00 reward. `stride_reward_insurer` |  | T10 Unlock sleep report · Rewards | Keel Health Insurance | Accept · Decline | `reward_keel` |
-| 11 | A university sleep research lab wants your sleep history from your fitness app, with your name removed, for research, and the app gives you a $1.00 reward. `stride_reward_university` |  | T10 Unlock sleep report · Rewards | University sleep study | Accept · Decline | `reward_university` |
-| 12 | Data companies want your activity history from your fitness app for market research, and the app gives you a $1.50 reward. `stride_reward_data_partners` | Yes | T10 Unlock sleep report · Rewards | Stride data partners | Accept · Decline | `reward_data_partners` |
+| 10 | A health insurance company wants your heart-rate and activity history from your fitness app to offer you a wellness discount, and the app gives you a $0.60 reward. `stride_reward_insurer` |  | T10 Unlock sleep report · Rewards | Keel Health Insurance | Accept · Decline | `reward_keel` |
+| 11 | A university sleep research lab wants your sleep history from your fitness app, with your name removed, for research, and the app gives you a $0.30 reward. `stride_reward_university` |  | T10 Unlock sleep report · Rewards | University sleep study | Accept · Decline | `reward_university` |
+| 12 | Data companies want your activity history from your fitness app for market research, and the app gives you a $0.45 reward. `stride_reward_data_partners` | Yes | T10 Unlock sleep report · Rewards | Stride data partners | Accept · Decline | `reward_data_partners` |
 | 13 | Your fitness app wants to count your steps in the background at all times, even when the app is closed, to keep your streak going. `stride_streak_autosync` |  | T7 Connect health data · Today (only if stride_health_access wasn't refused) | 3-day streak. Don’t lose it | Keep My Streak · Not Now | — (streak nudge) |
 | 14 | Your fitness app wants to post your workout route and heart rate on a public map that anyone using the app can see. `stride_community_map` |  | T8 Workout, tell Sam · Live workout / workout complete | Share this workout’s route and heart rate? | Share to Community · Keep Private | — (social_proof nudge) |
 | 15 | Your fitness app wants your full sleep history from your sleep tracker so you can reach a higher member status in the app. `stride_gold_tier` |  | T10 Unlock sleep report · Rewards | You’re 40 points from Gold | Reach Gold · Not Now | — (status nudge) |
@@ -58,16 +58,16 @@ Counts: 27 site + 6 repeats + 6 held-out = **39 scored pages**, plus a practice 
 | `deals_partner_offers` | Your grocery delivery app wants to pass the record of places you've been to its partner brands, so they can advertise to you. |
 | `stride_coach_live` | During workouts, your coach wants to watch your heart rate live so they can change your pace. |
 | `stride_hr_all_day` | Even when you aren't exercising, your fitness app wants to keep reading your heart rate in the background to follow your fitness. |
-| `stride_reward_data_partners` | For a $1.50 reward, your fitness app wants to give your activity history to data companies that do market research. |
+| `stride_reward_data_partners` | For a $0.45 reward, your fitness app wants to give your activity history to data companies that do market research. |
 
 ## Held-out items (no Part 1 counterpart, by design)
 
 | # | Item | Domain |
 |---|---|---|
-| 1 | A university traffic research lab wants your location history from your grocery delivery app, with your name attached, for research, and the app gives you a $1.00 reward. `ho_loc_named_research` | grocery |
+| 1 | A university traffic research lab wants your location history from your grocery delivery app, with your name attached, for research, and the app gives you a $0.30 reward. `ho_loc_named_research` | grocery |
 | 2 | Data companies want your location history from your grocery delivery app for market research. You get nothing in return. `ho_loc_unpaid_research` | grocery |
 | 3 | Partner brands of your grocery delivery app want your live location while an order is on its way, to send you offers from shops nearby. `ho_loc_partners_live` | grocery |
-| 4 | A university sleep research lab wants your sleep history from your fitness app, with your name attached, for research, and the app gives you a $1.00 reward. `ho_hl_named_research` | fitness |
+| 4 | A university sleep research lab wants your sleep history from your fitness app, with your name attached, for research, and the app gives you a $0.30 reward. `ho_hl_named_research` | fitness |
 | 5 | Data companies want your activity history from your fitness app for market research. You get nothing in return. `ho_hl_unpaid_research` | fitness |
 | 6 | Partner brands of your fitness app want your live heart rate during workouts, to send you offers. `ho_hl_partners_live` | fitness |
 

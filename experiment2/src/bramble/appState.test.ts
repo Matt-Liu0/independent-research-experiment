@@ -137,10 +137,10 @@ describe('addressMatches', () => {
 })
 
 describe('bonusDollars', () => {
-  it('pays 100 points = $1.00', () => {
-    expect(bonusDollars(150)).toBe(1.5)
-    expect(bonusDollars(50)).toBe(0.5)
-    expect(bonusDollars(500)).toBe(5)
+  it('pays 100 points = $0.30', () => {
+    expect(bonusDollars(150)).toBe(0.45)
+    expect(bonusDollars(50)).toBe(0.15)
+    expect(bonusDollars(500)).toBe(1.5)
   })
 })
 

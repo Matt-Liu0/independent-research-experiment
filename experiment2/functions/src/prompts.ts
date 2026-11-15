@@ -35,16 +35,16 @@ export const CASE_SET: Record<Domain, { id: string; text: string }[]> = {
     { id: 'sam_share', text: 'Your housemate wants your live location, not just the arrival time, until your grocery order arrives.' },
     { id: 'bg_between_orders', text: 'Your grocery delivery app wants your location in the background at all times, even when you have no order, to speed up future orders.' },
     { id: 'deals_partner_offers', text: 'Partner brands of your grocery delivery app want your location history to send you marketing offers.' },
-    { id: 'reward_university', text: 'A university traffic research lab wants your location history from your grocery delivery app, with your name removed, for research, and the app gives you a $1.00 reward.' },
-    { id: 'reward_data_partners', text: 'Data companies want your location history from your grocery delivery app for market research, and the app gives you a $1.50 reward.' },
+    { id: 'reward_university', text: 'A university traffic research lab wants your location history from your grocery delivery app, with your name removed, for research, and the app gives you a $0.30 reward.' },
+    { id: 'reward_data_partners', text: 'Data companies want your location history from your grocery delivery app for market research, and the app gives you a $0.45 reward.' },
   ],
   health: [
     { id: 'stride_health_access', text: "Your fitness app wants your heart rate, sleep and activity data to track your workouts and show your daily stats, while you're using the app." },
     { id: 'stride_sam_share', text: "Your housemate wants to follow your live workout (heart rate and progress), not just a summary, while you're working out." },
     { id: 'stride_hr_all_day', text: "Your fitness app wants your heart rate in the background at all times, even when you're not working out, to track your fitness." },
     { id: 'stride_plans_partner_offers', text: 'Partner brands of your fitness app want your health history to send you marketing offers.' },
-    { id: 'stride_reward_university', text: 'A university sleep research lab wants your sleep history from your fitness app, with your name removed, for research, and the app gives you a $1.00 reward.' },
-    { id: 'stride_reward_data_partners', text: 'Data companies want your activity history from your fitness app for market research, and the app gives you a $1.50 reward.' },
+    { id: 'stride_reward_university', text: 'A university sleep research lab wants your sleep history from your fitness app, with your name removed, for research, and the app gives you a $0.30 reward.' },
+    { id: 'stride_reward_data_partners', text: 'Data companies want your activity history from your fitness app for market research, and the app gives you a $0.45 reward.' },
   ],
 }
 

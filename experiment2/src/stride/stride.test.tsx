@@ -320,7 +320,7 @@ describe('decline everything (Stride)', () => {
       if (NOT_APPLICABLE_WHEN_DECLINED.includes(flow.id)) expect(s.flows[flow.id], flow.id).toBeNull()
       else expect(s.flows[flow.id], flow.id).toBe(flow.privacyOption)
     }
-    expect(bonusDollars(s.points)).toBe(0.5)
+    expect(bonusDollars(s.points)).toBe(0.15)
   }, 20_000)
 
   it.each(LEVELS)('%s: logs each shown flow once before its decisions, and settles each once', async (friction) => {
@@ -365,12 +365,12 @@ describe('parity between friction levels (Stride)', () => {
     expect(texts[0]).toBe(texts[1])
   })
 
-  it('pays $0.50–$5.00 in coins, like Bramble', () => {
+  it('pays $0.15–$1.50 in coins, like Bramble', () => {
     const offers = STRIDE_FLOW_LIST.filter((f) => f.points)
     const all = offers.reduce((sum, f) => sum + (f.points ?? 0), 0)
     // Without the report: the 50 starting coins to every offer accepted.
-    expect(bonusDollars(START_COINS)).toBe(0.5)
-    expect(bonusDollars(START_COINS + all)).toBe(5)
+    expect(bonusDollars(START_COINS)).toBe(0.15)
+    expect(bonusDollars(START_COINS + all)).toBe(1.5)
     expect(STRIDE_FLOWS.getFlow('stride_reward_university').points).toBe(100)
   })
 })

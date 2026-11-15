@@ -3,7 +3,21 @@
 Every build participants see has a version (`appVersion` on each record). Bump `version` in `package.json` and add an entry here for any change made once data collection starts.
 
 
+## Unreleased (2026-11-15)
 
+Nothing participants see changes, so `version` stays 0.28.0.
+
+- **Data storage:** Firebase collects the data during the study, exports go straight into a restricted Colgate Google Drive folder, and Firebase is emptied at the end (`RECRUITMENT.md` section 7). The roster and code maps go in a separate restricted `Roster` folder.
+- **`npm run purge`** (`scripts/purge.ts`): deletes every Firestore collection and all anonymous Auth users, or only the `pilot_*` collections with `--pilot`. Dry run unless given `--confirm <project-id>`.
+
+## 0.28.0 (2026-11-13)
+
+Pay and timing follow the Nov 13 plan: $5 per part on the participant's Gate card, plus a Part 1 points bonus of about $0 to $3.
+
+- **Points are worth less** (`core/bonus.ts`): 100 points or coins = $0.30 (was $1.00). The in-app numbers are unchanged (start 150 points and 50 coins, offers +200/+100/+150, free delivery and the sleep report cost 100), so the bonus is $0.30 if every offer is declined and $2.70 if every offer is accepted and both tasks are done (at most $3.30 if the spending tasks are skipped). The Welcome page states the new rate, and the Closing page and Rewards "Worth" line use it.
+- **Matching dollar amounts in what people are asked**, so the stated and observed stakes stay the same: reward situations in the questionnaire, the case-based interview and the held-out items now say $0.60 (insurer, was $2.00), $0.30 (university lab, was $1.00) and $0.45 (data companies, was $1.50). The CI `consideration.usd` of each paid flow changes the same way. Needs a functions deploy (interview cases).
+- **Part 2 length:** the Part 2 briefing and the Part 1 closing page say "about 15 to 20 minutes" (was 25).
+- Records from 0.27.1 or earlier were paid at 100 = $1.00; `appVersion` tells them apart.
 
 ## 0.27.1 (2026-11-12)
 

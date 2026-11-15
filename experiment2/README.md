@@ -16,6 +16,7 @@ Phone web app for Part 1 of the study: two practice apps in one session, **Bramb
 | `npm run lint` | Lint |
 | `npm run build` | Production build into `dist/` |
 | `npm run export` | Export data to CSV (see below) |
+| `npm run purge` | Delete study data and sign-ins from Firebase after the final export (dry run unless `--confirm <project-id>`; `RECRUITMENT.md` section 7) |
 | `npm run build:map` | Re-download the store-finder map into `public/map/` (only needed to change the area) |
 
 ## Links
@@ -74,7 +75,7 @@ To change the default area, edit `src/bramble/mapConfig.ts` (location, store pin
 
 ## Before launch
 
-Step by step with students (codes, pilot, invitations, Part 2, gift cards): `RECRUITMENT.md`.
+Step by step with students (codes, pilot, invitations, Parts 2 and 3, Gate card payments): `RECRUITMENT.md`.
 
 1. Create the Firebase project (Anonymous Auth on, Firestore in a US region) on the **Blaze plan** with a budget alert (the free plan's 20,000 writes a day is less than 100 participants need), then copy `.env.example` to `.env.local` and fill it in with `VITE_USE_EMULATORS=false`.
 2. Put the IRB consent text in `src/study/consentText.ts`, set `isDraft: false`, and fill in the contact line.
@@ -93,4 +94,4 @@ GCLOUD_PROJECT=<project-id> npm run export            # → exports/<date>/
 GCLOUD_PROJECT=<project-id> npm run export -- --pilot # pilot data
 ```
 
-Writes `participants.csv` (one row per person), `events.csv` (one row per event), `flows.csv` (one row per person × flow in both apps, with status, first choice, final value, default shown, decision time and toggle count) `id-map.csv` (study code → participant code; keep it off shared drives) and `bonus-payments.csv` (participant code and points bonus, for the gift cards). Withdrawn participants are left out. `exports/` is git-ignored.
+Writes `participants.csv` (one row per person), `events.csv` (one row per event), `flows.csv` (one row per person × flow in both apps, with status, first choice, final value, default shown, decision time and toggle count) `id-map.csv` (study code → participant code; keep it in the restricted Roster folder) and `bonus-payments.csv` (participant code and points bonus, for the Gate card payments). Withdrawn participants are left out. `exports/` is git-ignored. For the real study, export into the Colgate Google Drive folder with `--out` (`RECRUITMENT.md` section 7).

@@ -379,7 +379,7 @@ Includes everyone who arrived, also people who declined consent or failed the de
 | `suspicion` | Suspicion answer |
 | `settings_q1` … `settings_q7` | Settings check (`q1` joined with `;`) |
 | `t1_done` … `t10_done`, plus each task's details (`t1_storeId`, `t1_usedZipSearch`, …, `t7_healthAnswered`, `t8_workoutDone`, `t9_plansSaved`, `t10_reportUnlocked`) | Task outcomes |
-| `bramblePoints`, `strideCoins`, `bonusUSD` (both balances ÷ 100, so 1 point = 1 cent), `deliveryRedeemed`, `reportUnlocked` | Balances and the bonus to pay: $1.00–$12.00 (before 0.17.0: ÷ 1,000) |
+| `bramblePoints`, `strideCoins`, `bonusUSD` (both balances added, at 100 points or coins = $0.30), `deliveryRedeemed`, `reportUnlocked` | Balances and the bonus to pay: about $0.30–$3.30 (0.17.0 to 0.27.1: 100 = $1.00; before 0.17.0: ÷ 1,000) |
 | `accountPageVisits`, `accountPageMs` (Bramble), `profilePageVisits`, `profilePageMs` (Stride), `taskCardReopens`, `mapShown` (`real` / `drawn`), `mapMoves`, `mapRecenters`, `timesHidden`, `errors`, `eventCount` | Behavior and data-quality flags (many map moves or settings-page visits suggest exploring like a tester) |
 
 ### `events.csv`: one row per event, sorted by time
@@ -390,13 +390,13 @@ Includes everyone who arrived, also people who declined consent or failed the de
 
 `flowId`, `app`, `counterpart`, `nudgeType`, `unit`, `unitScreen`, `expectedTask`, `screen`, `options`, `privacyOption`, `dependsOn`, `consentForm_nudged`, `consentForm_neutral`, `verdictMap` (e.g. `while_using=allow;once=ask;dont_allow=block`), the `ci_*` columns and `ci_statement`. Use it to match the site flows with the Part 2 questionnaire items.
 
-### `bonus-payments.csv`: points bonuses for the gift cards
+### `bonus-payments.csv`: points bonuses for the Gate card payments
 
 `participantCode`, `bonusUSD`: one row per participant who finished Part 1 with a bonus above $0 (both balances added). See `RECRUITMENT.md`. Contains participant codes: keep it as private as `id-map.csv`.
 
 ### `id-map.csv`: study code → participant code
 
-`studyCode`, `participantCode`, `uid`. Use it to pay bonuses and link Part 1 with Part 2. **Keep it separate from the other files and off shared drives.**
+`studyCode`, `participantCode`, `uid`. Use it to pay bonuses and link Part 1 with Part 2. **Keep it separate from the other files, in the restricted Roster folder on Colgate Google Drive.**
 
 ---
 

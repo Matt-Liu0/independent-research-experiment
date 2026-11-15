@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { consentForm } from '../core/ci'
 import { FLOWS } from './flows'
+import { bonusDollars } from '../core/bonus'
 
 describe('GKC-CI coding', () => {
   it('codes every flow, with the participant as subject and distinct sender and recipient', () => {
@@ -16,7 +17,7 @@ describe('GKC-CI coding', () => {
       const tp = flow.ci.transmissionPrinciple
       if (flow.points) {
         expect(tp.condition, flow.id).toBe('with_consent_for_payment')
-        expect(tp.consideration, flow.id).toEqual({ points: flow.points, usd: flow.points / 100 })
+        expect(tp.consideration, flow.id).toEqual({ points: flow.points, usd: bonusDollars(flow.points) })
       } else {
         expect(tp.condition, flow.id).not.toBe('with_consent_for_payment')
         expect(tp.consideration, flow.id).toBeNull()

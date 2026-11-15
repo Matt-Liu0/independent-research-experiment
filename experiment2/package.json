@@ -1,7 +1,7 @@
 {
   "name": "experiment2",
   "private": true,
-  "version": "0.27.1",
+  "version": "0.28.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "emulators:chat": "npm --prefix functions run build && firebase emulators:start --only auth,firestore,functions --project demo-bramble",
     "typecheck": "tsc -b",
     "export": "tsx scripts/export.ts",
+    "purge": "tsx scripts/purge.ts",
     "dev:phone": "vite --host",
     "emulators:phone": "firebase emulators:start --only auth,firestore --project demo-bramble --config firebase.phone.json",
     "build:map": "tsx scripts/build-map.ts",

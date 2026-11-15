@@ -32,7 +32,7 @@ export function writeExport(outDir: string, collection: string, raw: RawParticip
   writeFileSync(join(outDir, 'flows.csv'), toCsv(result.flows))
   // GKC-CI description of every flow in both apps, for matching with Part 2 questionnaire items.
   writeFileSync(join(outDir, 'flow-codebook.csv'), toCsv(flowCodebook()))
-  // Links study codes back to participant codes (for paying bonuses). Keep it off shared drives.
+  // Links study codes back to participant codes (for paying bonuses). Keep it in the restricted Roster folder.
   writeFileSync(join(outDir, 'id-map.csv'), toCsv(result.idMap))
   // Gift-card bonuses by participant code (as private as id-map.csv).
   writeFileSync(join(outDir, 'bonus-payments.csv'), toCsv(bonusPayments(result)))

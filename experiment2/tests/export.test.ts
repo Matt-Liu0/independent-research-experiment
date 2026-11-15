@@ -70,8 +70,8 @@ describe('buildExport', () => {
   const result = buildExport('participants', [bob, alice, carol])
 
   it('lists bonuses only for people who finished, with both balances added', () => {
-    // Alice (finished): 50 points + 250 coins = $3.00. Carol declined consent; Bob withdrew.
-    expect(bonusPayments(result)).toEqual([{ participantCode: 'PID_ALICE', bonusUSD: '3.00' }])
+    // Alice (finished): 50 points + 250 coins = 300 = $0.90. Carol declined consent; Bob withdrew.
+    expect(bonusPayments(result)).toEqual([{ participantCode: 'PID_ALICE', bonusUSD: '0.90' }])
   })
 
   it('leaves out withdrawn participants and codes the rest in start order', () => {
@@ -104,7 +104,7 @@ describe('buildExport', () => {
       t2_done: null,
       bramblePoints: 50,
       strideCoins: 250,
-      bonusUSD: 3,
+      bonusUSD: 0.9,
       reportUnlocked: true,
       taskCardReopens: 1,
       timesHidden: 1,

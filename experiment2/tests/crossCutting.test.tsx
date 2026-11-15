@@ -152,7 +152,7 @@ describe('decline everything', () => {
       }
     }
     expect(s.points).toBe(50)
-    expect(bonusDollars(s.points)).toBe(0.5)
+    expect(bonusDollars(s.points)).toBe(0.15)
   }, 20_000)
 
   it.each(LEVELS)('%s: logs each shown flow once before its decisions, and settles each once', async (friction) => {
@@ -205,7 +205,7 @@ describe('accepting everything (nudged)', () => {
 })
 
 describe('points range', () => {
-  it('pays $0.50–$5.00 for every combination of offers once free delivery is redeemed', () => {
+  it('pays $0.15–$1.50 for every combination of offers once free delivery is redeemed', () => {
     const offers = FLOWS.filter((f) => f.points)
     const bonuses: number[] = []
     for (let mask = 0; mask < 2 ** offers.length; mask++) {
@@ -215,9 +215,9 @@ describe('points range', () => {
       })
       bonuses.push(bonusDollars(s.points))
     }
-    expect(Math.min(...bonuses)).toBe(0.5)
-    expect(Math.max(...bonuses)).toBe(5)
-    expect(bonuses.every((b) => b >= 0.5 && b <= 5)).toBe(true)
+    expect(Math.min(...bonuses)).toBe(0.15)
+    expect(Math.max(...bonuses)).toBe(1.5)
+    expect(bonuses.every((b) => b >= 0.15 && b <= 1.5)).toBe(true)
   })
 })
 

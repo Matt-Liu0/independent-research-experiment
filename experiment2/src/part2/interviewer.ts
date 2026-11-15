@@ -79,16 +79,16 @@ export const DEMO_CASES = {
     'Your housemate wants your live location, not just the arrival time, until your grocery order arrives.',
     'Your grocery delivery app wants your location in the background at all times, even when you have no order, to speed up future orders.',
     'Partner brands of your grocery delivery app want your location history to send you marketing offers.',
-    'A university traffic research lab wants your location history from your grocery delivery app, with your name removed, for research, and the app gives you a $1.00 reward.',
-    'Data companies want your location history from your grocery delivery app for market research, and the app gives you a $1.50 reward.',
+    'A university traffic research lab wants your location history from your grocery delivery app, with your name removed, for research, and the app gives you a $0.30 reward.',
+    'Data companies want your location history from your grocery delivery app for market research, and the app gives you a $0.45 reward.',
   ],
   health: [
     "Your fitness app wants your heart rate, sleep and activity data to track your workouts and show your daily stats, while you're using the app.",
     "Your housemate wants to follow your live workout (heart rate and progress), not just a summary, while you're working out.",
     "Your fitness app wants your heart rate in the background at all times, even when you're not working out, to track your fitness.",
     'Partner brands of your fitness app want your health history to send you marketing offers.',
-    'A university sleep research lab wants your sleep history from your fitness app, with your name removed, for research, and the app gives you a $1.00 reward.',
-    'Data companies want your activity history from your fitness app for market research, and the app gives you a $1.50 reward.',
+    'A university sleep research lab wants your sleep history from your fitness app, with your name removed, for research, and the app gives you a $0.30 reward.',
+    'Data companies want your activity history from your fitness app for market research, and the app gives you a $0.45 reward.',
   ],
 }
 

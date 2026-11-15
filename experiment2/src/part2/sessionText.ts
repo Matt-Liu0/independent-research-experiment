@@ -6,7 +6,7 @@ export const BRIEFING = {
   isDraft: true,
   title: 'Part 2: your views',
   paragraphs: [
-    'Thanks for coming back. This part takes about 25 minutes: you will set up an AI assistant and chat with it.',
+    'Thanks for coming back. This part takes about 15 to 20 minutes: you will set up an AI assistant and chat with it.',
     "Imagine that soon an assistant like this will manage your apps for you, including what they do with your information. It will ask how you'd want a grocery delivery app and a fitness app to handle your information. Answer in your own words: there are no right or wrong answers.",
   ],
   points: [
