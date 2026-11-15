@@ -23,7 +23,7 @@ Each participant uses **two practice apps** in one session, in a balanced random
 |---|---|---|
 | `participantCode` | The **participant code** from the invitation link (`?code=…`); one record per code. `DEMO` on demo links, `AGENT-<episode>` on agent links. (Before 0.20.0 the field was `prolificPid`, with `studyId`, `sessionId` and `recruitment` beside it, from when Prolific links were also accepted.) | text |
 | `appVersion` | App build the person saw | e.g. `0.12.0` (see `CHANGELOG.md`) |
-| `consentVersion` | Version of the consent text agreed to | e.g. `v1-draft`; `null` before consent |
+| `consentVersion` | Version of the consent text agreed to | e.g. `v3-irb` (the IRB proposal's Appendix A); `null` before consent |
 | `consentDeclined` | Tapped "I do not agree" | `true` / `false` |
 | `pattern` | Which **decision screens are nudged** for this person, set right after consent: three of the six units joined, e.g. `U1U3U5` (see section 3); the other three screens are neutral | e.g. `U2U4U6`; `null` before consent. Balanced: each of the 20 possible patterns is used equally often, so each screen is nudged for half the sample |
 | `appOrder` | Which app came first, set with `pattern` | `bramble_first` · `stride_first`; `null` before consent. Balanced and crossed with the pattern (section 4) |
@@ -303,8 +303,9 @@ None of them is needed to finish its task: declining or not answering never trig
 |---|---|---|
 | `pids/{participantCode}` | `uid`, `createdAt` | Which browser login claimed this participant code. Stops a second attempt from another browser |
 | `meta/assignment` | one count per **cell** (pattern × app order), e.g. `U1U3U5B: 4` (Bramble first) or `U1U3U5S: 3` (Stride first) | How many people have each cell (including people who later dropped out). New participants get the least-used of the 40 cells, which balances the screens nudged, the app order, and their crossing |
+| `consents/{random id}` | `name`, `date` (`YYYY-MM-DD`) | The consent signature: the typed name and the date, nothing else (no uid, code or time of day), so it can't be linked to anyone's answers. Browsers can create but never read one. The export writes them, sorted by date then name, to `consent-records.csv` in a separate `<export folder>-consents` folder, for the restricted Roster folder on Drive |
 
-Pilot runs use `pilot_pids` and `pilot_meta`.
+Pilot runs use `pilot_pids`, `pilot_meta` and `pilot_consents`.
 
 ---
 

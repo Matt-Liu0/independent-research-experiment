@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { loadParticipants, writeExport } from '../../scripts/export'
+import { consentRows, loadParticipants, writeExport } from '../../scripts/export'
 import { ALL_FLOWS } from '../../src/allFlows'
 
 let env: RulesTestEnvironment
@@ -62,8 +62,8 @@ describe('export from Firestore', () => {
 
     expect(participants.trim().split('\n')).toHaveLength(2)
     expect(participants).toContain('PL001')
-    // Bonus: 155 Bramble points ($1.55) plus 50 Stride coins ($0.50).
-    expect(participants).toContain('2.05')
+    // Bonus: 155 Bramble points plus 50 Stride coins = 205 at 100 = $0.30, so $0.615, rounded to $0.62.
+    expect(participants).toContain('0.62')
     expect(participants).not.toContain('EXPORT_')
     const [header, ...rows] = flows.trim().split('\n').map((line) => line.split(','))
     const rowOf = (flowId: string) => {
@@ -87,5 +87,21 @@ describe('export from Firestore', () => {
     expect(events).toContain('2026-11-01T12:02:00.000Z')
     expect(idMap).toContain(`EXPORT_A_${run}`)
     expect(idMap).not.toContain(`EXPORT_W_${run}`)
+  })
+})
+
+describe('consent signatures', () => {
+  it('keeps only name and date, sorted so the order says nothing about who signed when', () => {
+    expect(
+      consentRows([
+        { name: 'Zoe', date: '2027-02-02', extra: 'dropped' },
+        { name: 'Bea', date: '2027-02-03' },
+        { name: 'Al', date: '2027-02-02' },
+      ]),
+    ).toEqual([
+      { name: 'Al', date: '2027-02-02' },
+      { name: 'Zoe', date: '2027-02-02' },
+      { name: 'Bea', date: '2027-02-03' },
+    ])
   })
 })

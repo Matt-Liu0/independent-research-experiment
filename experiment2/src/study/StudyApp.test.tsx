@@ -18,6 +18,11 @@ const phone = (): DeviceInfo => ({
 })
 const computer = (): DeviceInfo => ({ ...phone(), os: 'other', touch: false, passedCheck: false })
 
+async function signAndAgree(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(await screen.findByLabelText(/your full name/i), 'Alex Smith')
+  await user.click(screen.getByRole('button', { name: /i agree/i }))
+}
+
 describe('StudyApp', () => {
   beforeEach(() => localStorage.clear())
 
@@ -32,7 +37,7 @@ describe('StudyApp', () => {
     const user = userEvent.setup()
     const store = new MemoryStore()
     render(<StudyApp entry={parseEntry('?code=S0123')} store={store} detect={phone} />)
-    await user.click(await screen.findByRole('button', { name: /i agree/i }))
+    await signAndAgree(user)
     expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
     expect(store.participant).toMatchObject({ participantCode: 'S0123' })
   })
@@ -67,8 +72,13 @@ describe('StudyApp', () => {
     expect(store.participant?.stage).toBe('consent')
     expect(store.participant?.pattern).toBeNull()
 
+    // Agreeing needs a typed name, which is saved apart from the record, with only the date.
+    expect(screen.getByRole('button', { name: /i agree/i })).toBeDisabled()
+    await user.type(screen.getByLabelText(/your full name/i), '  Alex Smith ')
     await user.click(screen.getByRole('button', { name: /i agree/i }))
     expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+    expect(store.consents).toEqual([{ name: 'Alex Smith', date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) }])
+    expect(JSON.stringify(store.participant)).not.toContain('Alex')
     expect(store.participant?.pattern).toMatch(/^(U[1-6]){3}$/)
     expect(['bramble_first', 'stride_first']).toContain(store.participant?.appOrder)
     expect(store.participant?.taskOrder).toHaveLength(9)
@@ -91,7 +101,7 @@ describe('StudyApp', () => {
     const user = userEvent.setup()
     const store = new MemoryStore()
     render(<StudyApp entry={parseEntry(PARAMS)} store={store} detect={phone} />)
-    await user.click(await screen.findByRole('button', { name: /i agree/i }))
+    await signAndAgree(user)
     await user.type(await screen.findByLabelText(/what should the apps call you/i), 'Riley')
     expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
     await user.type(screen.getByLabelText('Your ZIP code'), '1346a5')
@@ -130,7 +140,7 @@ describe('StudyApp', () => {
     const entry = parseEntry('?demo=neutral')
     const store = new MemoryStore({ pattern: entry.demoPattern ?? undefined })
     render(<StudyApp entry={entry} store={store} detect={computer} />)
-    await user.click(await screen.findByRole('button', { name: /i agree/i }))
+    await signAndAgree(user)
     await screen.findByRole('heading', { name: /welcome/i })
     expect(store.participant?.pattern).toBe('')
   })

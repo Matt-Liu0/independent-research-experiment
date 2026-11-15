@@ -74,6 +74,16 @@ export function writePart2Export(
   return p2
 }
 
+/**
+ * Consent signatures (typed name and date), sorted by date and then name so the order says nothing
+ * about who signed when. Firestore's own create times are left behind, so nothing links a row to a code.
+ */
+export function consentRows(docs: Record<string, unknown>[]): { name: string; date: string }[] {
+  return docs
+    .map((d) => ({ name: String(d.name ?? ''), date: String(d.date ?? '') }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name))
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const pilot = args.includes('--pilot')
@@ -102,6 +112,11 @@ async function main() {
     `Exported ${result.participants.length} participants (${withdrawn} withdrawn and ${removePids.size} who asked on the debrief, left out), ` +
       `${result.events.length} events, ${result.flows.length} flow rows → ${outDir}`,
   )
+  // Kept apart from the study data (IRB proposal): its own folder, for the restricted Roster folder on Drive.
+  const consents = consentRows((await getFirestore().collection(`${prefix}consents`).get()).docs.map((d) => d.data()))
+  mkdirSync(`${outDir}-consents`, { recursive: true })
+  writeFileSync(join(`${outDir}-consents`, 'consent-records.csv'), toCsv(consents))
+  console.log(`Exported ${consents.length} consent signatures → ${outDir}-consents`)
   const interviews = (await getFirestore().collection(`${prefix}part2_interviews`).get()).docs.map((d) => ({ uid: d.id, data: d.data() }))
   const p2 = writePart2Export(outDir, pilot, part2, result, interviews)
   console.log(

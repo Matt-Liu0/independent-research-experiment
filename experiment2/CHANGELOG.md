@@ -3,9 +3,17 @@
 Every build participants see has a version (`appVersion` on each record). Bump `version` in `package.json` and add an entry here for any change made once data collection starts.
 
 
-## Unreleased (2026-11-15)
+## 0.29.0 (2026-11-15)
 
-Nothing participants see changes, so `version` stays 0.28.0.
+The consent form and the debriefing are the IRB proposal's wording (Appendices A and C), and no participant page is marked DRAFT.
+
+- **Consent** (`study/consentText.ts`, version `v3-irb`): the full Appendix A form in sections, a "Print or save this page" button, and the agreement statement. "I agree" needs a typed full name (electronic signature). The name and the date are saved on their own in `consents` (`pilot_consents`), with no uid, code or time, under rules that allow create only; the export writes them to a separate `<export folder>-consents/consent-records.csv`.
+- **Debriefing** (`part2/sessionText.ts`, version `debrief-v4-irb`): the full Appendix C form (purpose and hypothesis, the made-up people and companies, no assistant will act for them, other AI models, messages sent to Anthropic can't be recalled, Counseling Center and Chaplains, contacts, print or save, please don't share). Continue needs "I have read this debriefing form" ticked, so `debriefAt` also marks the electronic confirmation.
+- **No DRAFT banners:** the Part 2 briefing and instructions keep their wording, now versions `briefing-v2` and `instructions-v2`. The interviewer prompts (`functions/src/prompts.ts`) are still marked draft, which participants don't see, so `npm run check:launch` still fails on that line until the prompts are final.
+- Fixes a rules-suite export test left at the old points rate.
+- Needs a rules deploy (the `consents` collections) along with the hosting deploy.
+
+## Earlier on 2026-11-15 (no version change)
 
 - **Data storage:** Firebase collects the data during the study, exports go straight into a restricted Colgate Google Drive folder, and Firebase is emptied at the end (`RECRUITMENT.md` section 7). The roster and code maps go in a separate restricted `Roster` folder.
 - **`npm run purge`** (`scripts/purge.ts`): deletes every Firestore collection and all anonymous Auth users, or only the `pilot_*` collections with `--pilot`. Dry run unless given `--confirm <project-id>`.

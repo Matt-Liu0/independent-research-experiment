@@ -189,9 +189,13 @@ describe('Part 2', () => {
     await user.click(screen.getByRole('button', { name: 'Finish' }))
     expect(doc().background).toEqual({ iuipc: Array(10).fill(6), ageRange: null, gender: null, aiUse: 'Never' })
 
-    expect(screen.getByRole('heading', { name: 'About this study' })).toBeInTheDocument()
-    expect(screen.getByText(/made by the research team/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Participant Debriefing Form' })).toBeInTheDocument()
+    expect(screen.getByText(/We built them for this study/)).toBeInTheDocument()
+    expect(screen.getByText(/Counseling Center/)).toBeInTheDocument()
     await user.click(screen.getByRole('checkbox', { name: 'Please remove my data from the study' }))
+    // Continue needs the electronic confirmation.
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'I have read this debriefing form' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(doc().withdrawRequested).toBe(true)
     expect(doc().stage).toBe('done')

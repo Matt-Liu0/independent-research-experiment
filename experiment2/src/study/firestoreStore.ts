@@ -13,7 +13,7 @@ import {
 } from 'firebase/firestore'
 import type { EventSink, StudyEvent } from '../log/logEvent'
 import { buildTaskOrder, cellKey, pickAssignment, type CellCounts } from './randomize'
-import type { Assignment, StudyStore } from './store'
+import { consentRecord, type Assignment, type StudyStore } from './store'
 import type { ParticipantDoc, EntryParams, StartResult, TimestampField } from './types'
 import { newParticipant } from './types'
 
@@ -21,11 +21,12 @@ export interface CollectionNames {
   participants: string
   pids: string
   meta: string
+  consents: string
 }
 
 export function collectionNames(pilot: boolean): CollectionNames {
   const prefix = pilot ? 'pilot_' : ''
-  return { participants: `${prefix}participants`, pids: `${prefix}pids`, meta: `${prefix}meta` }
+  return { participants: `${prefix}participants`, pids: `${prefix}pids`, meta: `${prefix}meta`, consents: `${prefix}consents` }
 }
 
 function currentUser(auth: Auth): Promise<User | null> {
@@ -157,6 +158,11 @@ export class FirestoreStore implements StudyStore {
       tx.update(ref, { pattern, appOrder, taskOrder })
       return { pattern, appOrder, taskOrder }
     })
+  }
+
+  async saveConsent(name: string): Promise<void> {
+    // A random document id, and no uid, code or timestamp in the document.
+    await addDoc(collection(this.db, this.names.consents), consentRecord(name))
   }
 
   private writeEvent(event: StudyEvent): void {

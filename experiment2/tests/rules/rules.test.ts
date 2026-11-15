@@ -150,6 +150,35 @@ describe('participant records', () => {
   })
 })
 
+describe('consent signatures', () => {
+  const sig = { name: 'Alex Smith', date: '2027-02-01' }
+
+  it('lets a signed-in user save a name and date, in the study and pilot collections', async () => {
+    await assertSucceeds(addDoc(collection(db('alice'), 'consents'), sig))
+    await assertSucceeds(addDoc(collection(db('alice'), 'pilot_consents'), sig))
+  })
+
+  it('refuses anything that could link the signature to answers, or an empty or malformed one', async () => {
+    const d = db('alice')
+    await assertFails(addDoc(collection(d, 'consents'), { ...sig, uid: 'alice' }))
+    await assertFails(addDoc(collection(d, 'consents'), { ...sig, participantCode: 'pid_a' }))
+    await assertFails(addDoc(collection(d, 'consents'), { ...sig, signedAt: serverTimestamp() }))
+    await assertFails(addDoc(collection(d, 'consents'), { ...sig, name: '' }))
+    await assertFails(addDoc(collection(d, 'consents'), { ...sig, name: 'x'.repeat(101) }))
+    await assertFails(addDoc(collection(d, 'consents'), { ...sig, date: 'Feb 1' }))
+  })
+
+  it('never lets a browser read, change or delete a signature, or sign without signing in', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'consents', 'c1'), sig))
+    const d = db('alice')
+    await assertFails(getDoc(doc(d, 'consents', 'c1')))
+    await assertFails(updateDoc(doc(d, 'consents', 'c1'), { name: 'Other' }))
+    await assertFails(deleteDoc(doc(d, 'consents', 'c1')))
+    const anon = env.unauthenticatedContext().firestore() as unknown as Firestore
+    await assertFails(addDoc(collection(anon, 'consents'), sig))
+  })
+})
+
 describe('Participant code claims', () => {
   it('lets only one user claim an ID', async () => {
     await enroll('alice', 'pid_shared')

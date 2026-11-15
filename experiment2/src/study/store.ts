@@ -12,9 +12,23 @@ export interface StudyStore {
   update(fields: Partial<ParticipantDoc>, stamp?: TimestampField[]): void
   /** Balanced assignment of the nudged-screen pattern, app order and task order (once per participant). */
   assign(): Promise<Assignment>
+  /** Save the typed consent signature on its own: name and date only, with no code or uid. */
+  saveConsent(name: string): Promise<void>
   sink: EventSink
   /** Resolves once every queued write has reached the server. */
   flush(): Promise<void>
+}
+
+/** A consent signature as stored: kept apart from the study data, so nothing in it links to a code. */
+export interface ConsentRecord {
+  name: string
+  /** Local calendar date, YYYY-MM-DD (no time of day). */
+  date: string
+}
+
+export function consentRecord(name: string, now = new Date()): ConsentRecord {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return { name, date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` }
 }
 
 export interface Assignment {
@@ -29,6 +43,7 @@ export class MemoryStore implements StudyStore {
   events: StudyEvent[] = []
   counts: CellCounts = {}
   takenPids = new Set<string>()
+  consents: ConsentRecord[] = []
   /** Demo links can fix the pattern and app order instead of balancing. */
   readonly forcedPattern: string | null
   readonly forcedAppOrder: AppOrder | null
@@ -84,6 +99,10 @@ export class MemoryStore implements StudyStore {
     const taskOrder = buildTaskOrder(appOrder)
     this.update({ pattern, appOrder, taskOrder })
     return { pattern, appOrder, taskOrder }
+  }
+
+  async saveConsent(name: string): Promise<void> {
+    this.consents.push(consentRecord(name))
   }
 
   async flush(): Promise<void> {}
