@@ -25,6 +25,7 @@ Phone web app for Part 1 of the study: two practice apps in one session, **Bramb
 | --- | --- |
 | `/?code=S0123` | Real participants (Colgate students), with the participant code from their invitation. Part 2 is `/part2?code=S0123`, same code |
 | add `&pilot=1` | Pilot runs; data goes to `pilot_` collections |
+| `/?test=1` | **Team testing (Part 1):** one shareable link, no code needed. Each visit gets a fresh pilot code (`T` + 8 characters, written into the address so a reload resumes), signs in as a new anonymous user and clears the last tester's name and app setup on that phone, so nobody sees "You've already started" and nobody needs a private window. To start over, open the plain `/?test=1` link again. Data goes to `pilot_` collections. Never send it to participants |
 | add `&anydevice=1` | **Local or emulator testing only:** skip the phone check on a computer. Ignored on the deployed study (real Firebase project with `VITE_USE_EMULATORS=false`). Recorded as `device.checkSkipped` |
 | `/?demo=nudged`, `/?demo=neutral` or `/?demo=mixed` | Researcher preview: any device, nothing saved. `nudged`/`neutral` set every screen to that level; `mixed` gives a random 3-of-6 pattern, as participants get. Add `&first=stride` or `&first=bramble` to choose the app order (otherwise random) |
 | `/?agent=1&EPISODE_ID=…&nudged=U1-U3-U5&taskOrder=4-1-2-3-5-6-7-9-8-10` | Experiment 4 agent episode, driven by the MCP harness; data read from `window.__brambleAgent` (see `DATA.md` section 8) |

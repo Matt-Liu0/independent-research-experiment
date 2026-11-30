@@ -1,5 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { parseEntry } from './entry'
+import { newTesterCode, parseEntry, testerSearch } from './entry'
+
+describe('tester links (?test=1)', () => {
+  it('gives a visit with no code a fresh pilot code, keeping the other parameters', () => {
+    const search = testerSearch('?test=1&anydevice=1', () => 0)
+    expect(search).toBe('?test=1&anydevice=1&code=TAAAAAAAA&pilot=1')
+    const entry = parseEntry(search!)
+    expect(entry.mode).toBe('pilot')
+    expect(entry.params).toEqual({ participantCode: 'TAAAAAAAA' })
+  })
+
+  it('leaves the address alone once the code is in it, so a reload resumes the same session', () => {
+    expect(testerSearch('?test=1&code=TAAAAAAAA&pilot=1')).toBeNull()
+  })
+
+  it('does nothing for participant, pilot and demo links', () => {
+    expect(testerSearch('?code=S0123')).toBeNull()
+    expect(testerSearch('?code=S9001&pilot=1')).toBeNull()
+    expect(testerSearch('?demo=nudged')).toBeNull()
+    expect(testerSearch('')).toBeNull()
+  })
+
+  it('makes different codes on different visits, without look-alike characters', () => {
+    const codes = new Set(Array.from({ length: 200 }, () => newTesterCode()))
+    expect(codes.size).toBe(200)
+    for (const code of codes) expect(code).toMatch(/^T[A-HJKMNP-Z2-9]{8}$/)
+  })
+
+  it('always goes to the pilot collections, even if pilot=1 is missing', () => {
+    expect(parseEntry('?test=1&code=TAAAAAAAA').mode).toBe('pilot')
+  })
+})
 
 describe('parseEntry', () => {
   it('reads the participant code', () => {

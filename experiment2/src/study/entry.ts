@@ -125,6 +125,30 @@ function parseAgent(q: URLSearchParams): Entry {
   }
 }
 
+// Tester codes: no 0/O or 1/I/L, so a code read off a screen can't be mistyped.
+const TESTER_CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+
+export function newTesterCode(random: () => number = Math.random): string {
+  let code = 'T'
+  for (let i = 0; i < 8; i++) code += TESTER_CODE_CHARS[Math.floor(random() * TESTER_CODE_CHARS.length)]
+  return code
+}
+
+/**
+ * Tester links (?test=1): one link the research team can share and open any number of times,
+ * on any browser, without "You've already started". A visit with no code gets a fresh pilot code
+ * (T + 8 characters); the caller writes the returned address into the URL bar so a reload resumes
+ * that same session. Returns null when the link isn't a tester link or already has its code.
+ * Data goes to the pilot collections. Never send this link to participants.
+ */
+export function testerSearch(search: string, random: () => number = Math.random): string | null {
+  const q = new URLSearchParams(search)
+  if (q.get('test') !== '1' || q.get('code')) return null
+  q.set('code', newTesterCode(random))
+  q.set('pilot', '1')
+  return `?${q.toString()}`
+}
+
 export function parseEntry(search: string, allowDeviceSkip: boolean = DEVICE_SKIP_ALLOWED): Entry {
   const q = new URLSearchParams(search)
   if (q.get('agent') === '1') return parseAgent(q)
@@ -136,7 +160,7 @@ export function parseEntry(search: string, allowDeviceSkip: boolean = DEVICE_SKI
     return { mode: 'demo', params: DEMO_PARAMS, demoPattern: patternKey(uniformUnits(demo)), demoAppOrder: demoFirst(q), allowTaskSkip }
   }
   if (demo === 'mixed') return { mode: 'demo', params: DEMO_PARAMS, demoPattern: null, demoAppOrder: demoFirst(q), allowTaskSkip }
-  const mode: Mode = q.get('pilot') === '1' ? 'pilot' : 'study'
+  const mode: Mode = q.get('pilot') === '1' || q.get('test') === '1' ? 'pilot' : 'study'
   // The participant code from the invitation link (?code=S0123), handed out to each student.
   const code = q.get('code') ?? ''
   return withSkip({ mode, params: SAFE_ID.test(code) ? { participantCode: code } : null })

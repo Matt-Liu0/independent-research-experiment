@@ -3,6 +3,10 @@
 Every build participants see has a version (`appVersion` on each record). Bump `version` in `package.json` and add an entry here for any change made once data collection starts.
 
 
+## 0.30.0 (2026-11-30)
+
+- **Tester link `/?test=1`** (Part 1): one link the team can share and reopen without a private window. A visit with no code gets a fresh pilot code (`T` + 8 characters, `study/entry.ts` `testerSearch`), which is written into the address so a reload resumes the same session. The store already signs a pilot browser in as a new anonymous user when the code changes. The previous tester's name, app setup and neighborhood, kept on the phone, are cleared (`clearName`, `clearSetup`, `resetArea`). Before this, a shared `?code=…&pilot=1` link showed "You've already started" to anyone after the first person. Participant (`?code=…`) and pilot links behave exactly as before.
+
 ## 0.29.0 (2026-11-15)
 
 The consent form and the debriefing are the IRB proposal's wording (Appendices A and C), and no participant page is marked DRAFT.

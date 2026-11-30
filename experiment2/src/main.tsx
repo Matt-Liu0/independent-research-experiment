@@ -8,10 +8,23 @@ import { installBackGuard } from './study/backGuard'
 import { ErrorBoundary } from './study/ErrorBoundary'
 import { getFirebase } from './study/firebase'
 import { FirestoreStore, collectionNames } from './study/firestoreStore'
-import { setName } from './study/name'
-import { parseEntry } from './study/entry'
+import { resetArea } from './bramble/area'
+import { clearName, setName } from './study/name'
+import { clearSetup } from './study/setup'
+import { parseEntry, testerSearch } from './study/entry'
 import { MemoryStore, type StudyStore } from './study/store'
 import { StudyApp } from './study/StudyApp'
+
+// Tester link (?test=1) with no code yet: a fresh pilot session. The new code goes into the
+// address so a reload resumes it, and the last tester's name, app setup and neighborhood
+// (kept on the phone) are cleared. The store then signs in as a new anonymous user.
+const testerUrl = testerSearch(window.location.search)
+if (testerUrl) {
+  window.history.replaceState(null, '', `${window.location.pathname}${testerUrl}${window.location.hash}`)
+  clearName()
+  clearSetup()
+  resetArea()
+}
 
 const entry = parseEntry(window.location.search)
 

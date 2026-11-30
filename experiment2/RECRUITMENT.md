@@ -43,7 +43,7 @@ The target is **90 analyzable** participants (30 per interview arm). The number 
 ## 3. Pilot
 
 1. Use links with `&pilot=1`, e.g. `https://<site>/?code=S9001&pilot=1`. Their data goes to `pilot_participants` and `pilot_part2`, separate from the study's.
-2. Invite the 10 pilot students, or send the link to colleagues.
+2. Invite the 10 pilot students, each with their own code. For colleagues and the research team trying Part 1, send `https://<site>/?test=1` instead: everyone can use the same link, as often as they like, and each visit gets its own new code. A code can only be used from one browser, so a shared `?code=…` link shows "You've already started" to the second person.
 3. Export with `npm run export -- --pilot`, then check:
    - **Completion:** `completed`.
    - **Time:** `minutesToComplete` (set the pay for the real sessions from the median).

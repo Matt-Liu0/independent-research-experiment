@@ -52,6 +52,16 @@ export function isSetUp(app: AppId): boolean {
   return read()[app] !== undefined
 }
 
+/** A new tester session on the same phone: both apps show their first-run setup again. */
+export function clearSetup(): void {
+  fallback = {}
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // Storage blocked: nothing saved anyway.
+  }
+}
+
 export function saveSetup<A extends AppId>(app: A, value: NonNullable<Setup[A]>): void {
   const next = { ...read(), [app]: value }
   fallback = next

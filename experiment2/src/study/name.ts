@@ -12,6 +12,16 @@ export function getName(): string {
   }
 }
 
+/** A new tester session on the same phone: forget the last tester's name. */
+export function clearName(): void {
+  fallback = ''
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // Storage blocked: nothing saved anyway.
+  }
+}
+
 export function setName(name: string): void {
   fallback = name
   try {
