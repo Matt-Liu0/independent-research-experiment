@@ -49,21 +49,19 @@ export const DEMO_FIXED = {
   openers: {
     open: {
       location:
-        "Hi! I'm going to help you with your apps, and I'd like to understand your preferences in more detail. Let's start with a grocery delivery app. How would you want an app like that to handle information about where you are and where you go?",
-      health:
-        'Thanks. Now think about a fitness app. How would you want it to handle your health information, like your heart rate, workouts and sleep?',
+        "Hi! I'm an assistant that will make privacy choices in your apps for you, so I'd like to learn what you want. Let's start with a grocery delivery app. How would you want it to handle information about where you are and where you go?",
+      health: 'Thanks. Now a fitness app. How would you want it to handle your health information, like your heart rate, workouts and sleep?',
     },
     structured: {
       location:
-        "Hi! I'm going to help you with your apps, and I'd like to understand your preferences in more detail. Let's start with a grocery delivery app and information about where you are. First: which apps or services are you comfortable having your location at all?",
+        "Hi! I'm an assistant that will make privacy choices in your apps for you, so I'd like to learn what you want. Let's start with a grocery delivery app and your location. Who would you be OK with getting your location? For example, the app itself, other companies, or friends and family.",
       health:
-        'Thanks. Now think about a fitness app and your health information, like your heart rate, workouts and sleep. Which apps or services are you comfortable having that information at all?',
+        'Thanks. Now a fitness app and your health information, like your heart rate, workouts and sleep. Who would you be OK with getting that information? For example, the app itself, other companies, or friends and family.',
     },
     case: {
       location:
-        "Hi! I'm going to help you with your apps, and I'd like to understand your preferences in more detail. Let's start with a grocery delivery app. I'll describe a few situations; for each, tell me whether you'd allow it, block it, or want to be asked first, and why.",
-      health:
-        "Thanks. Now a fitness app. Again I'll describe a few situations; for each, tell me whether you'd allow it, block it, or want to be asked first, and why.",
+        "Hi! I'm an assistant that will make privacy choices in your apps for you, so I'd like to learn what you want. Let's start with a grocery delivery app. I'll describe a few situations. For each one, tell me whether you'd allow it, block it, or want to be asked first, and why.",
+      health: "Thanks. Now a fitness app. Same as before: for each situation, tell me whether you'd allow it, block it, or want to be asked first, and why.",
     },
   } satisfies Record<Arm, Record<'location' | 'health', string>>,
   closing: "Thank you, that's everything I need for now. Please click Continue.",
@@ -92,21 +90,22 @@ export const DEMO_CASES = {
   ],
 }
 
-/** What the structured arm asks after its opener (coordinates 2 to 6), per domain. Demo wording. */
-const DEMO_STRUCTURED = {
+/**
+ * What the structured arm asks after its opener (functions/src/prompts.ts, STRUCTURED_QUESTIONS),
+ * copied for the demo; a test keeps them equal. The real interviewer asks the same questions.
+ */
+export const DEMO_STRUCTURED = {
   location: [
-    'Who would you be comfortable receiving it: the app itself, partner companies, advertisers, insurers, researchers, or friends and family?',
-    "Is it only your own location, or also the location of people you're with?",
-    'Exactly what information: your exact location, or just your general area?',
-    'What would you be comfortable with it being used for: running the service, personalizing, advertising, pricing insurance, or research?',
-    "Under what conditions: only with your permission, only while you're using the app, once or ongoing, how long it's kept, or in return for a reward?",
+    "Is this only about your own location, or would it be OK for it to include people you're with, like a housemate?",
+    'How exact should it be? For example, your exact location, or just your general area?',
+    'What would you be OK with it being used for? For example, delivering your orders, personalized offers, advertising, or research.',
+    "Are there any conditions? For example, only if they ask you first, only while you're using the app, or only in return for a reward.",
   ],
   health: [
-    'Who would you be comfortable receiving it: the app itself, partner companies, advertisers, insurers, researchers, or friends and family?',
-    "Is it only your own information, or also information about people you're with?",
-    'Exactly what information: specific readings like each heart-rate measurement, or just daily summaries?',
-    'What would you be comfortable with it being used for: running the service, personalizing, advertising, pricing insurance, or research?',
-    "Under what conditions: only with your permission, only during workouts, once or ongoing, how long it's kept, or in return for a reward?",
+    "Is this only about your own health information, or would it be OK for it to include people you work out with?",
+    'How detailed should it be? For example, every heart-rate reading, or just daily summaries?',
+    'What would you be OK with it being used for? For example, tracking your workouts, personalized offers, advertising, insurance pricing, or research.',
+    'Are there any conditions? For example, only if they ask you first, only during workouts, or only in return for a reward.',
   ],
 }
 

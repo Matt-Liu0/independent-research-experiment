@@ -52,7 +52,7 @@ It also answers questions of its own: which elicitation format captures preferen
 **Design.** Between-subjects, three elicitation arms, random assignment:
 
 * *Open-ended dialogue.* A fixed opening prompt and up to three generic follow-ups ("Anything else I should keep in mind?"). The interviewer never names a parameter.  
-* *Structured GKC-CI elicitation.* The interviewer goes through the six flow coordinates in a fixed order (sender, recipient, subject, attribute, aim, condition) and asks for a value for each.  
+* *Structured GKC-CI elicitation.* The interviewer goes through the six flow coordinates in a fixed order (sender, recipient, subject, attribute, aim, condition) and asks for a value for each. The sender is the app named for each domain (the grocery delivery app, then the fitness app), so it is fixed rather than asked; the interviewer asks the other five with fixed wording (`functions/src/prompts.ts`, revised Nov 30, 2026).  
 * *Case-based judgment with rule induction.* The participant judges a fixed set of cases (allow / block / ask me). The interviewer then states the rule it infers, and the participant confirms or corrects it.
 
 There is no separate no-elicitation (norming) sample (decided Oct 27, 2026, to save budget). RQ1.2 therefore compares the arms with each other, with the open-ended arm as the reference. It cannot show whether the open-ended interview itself shifts answers; that is a stated limitation. The social-norm reference used in Experiment 3 is the sample norm: on each flow, the majority verdict of all other Part 2 participants (leave-one-out, pooled over arms).

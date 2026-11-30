@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { CASE_SET, CLOSING, OPENERS } from '../../functions/src/prompts'
+import { CASE_SET, CLOSING, OPENERS, STRUCTURED_QUESTIONS } from '../../functions/src/prompts'
 import { SITE_ITEMS } from './items'
-import { DEMO_CASES, DEMO_FIXED, ScriptedInterviewer } from './interviewer'
+import { DEMO_CASES, DEMO_FIXED, DEMO_STRUCTURED, ScriptedInterviewer } from './interviewer'
 
 describe('demo interviewer', () => {
   it("uses the real interviewer's fixed openers and closing", () => {
     expect(DEMO_FIXED.openers).toEqual(OPENERS)
     expect(DEMO_FIXED.closing).toBe(CLOSING)
+  })
+
+  it("asks the real interviewer's structured questions", () => {
+    expect(DEMO_STRUCTURED).toEqual(STRUCTURED_QUESTIONS)
+  })
+
+  it('never asks which app or service, since each part names its app', () => {
+    const texts = [...Object.values(OPENERS).flatMap((o) => Object.values(o)), ...Object.values(STRUCTURED_QUESTIONS).flat()]
+    for (const t of texts) expect(t).not.toMatch(/which apps?( or services?)?/i)
   })
 
   it('shows the real case set T in the case arm', () => {
@@ -22,7 +31,7 @@ describe('demo interviewer', () => {
 
   it.each([
     ['open', 4, 'Is there anything else I should keep in mind?'],
-    ['structured', 12, 'Who would you be comfortable receiving it'],
+    ['structured', 10, 'Is this only about your own location'],
     ['case', 14, 'Situation 2 of 6'],
   ] as const)('%s arm: its own shape, %i answers to finish', async (arm, answers, second) => {
     const interviewer = new ScriptedInterviewer(arm)

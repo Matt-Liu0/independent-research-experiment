@@ -468,7 +468,7 @@ The chat runs through the `interviewTurn` Cloud Function (`functions/src/`): the
 - **`part2_interviews/{uid}`** (`pilot_part2_interviews`): the transcript **D**. `model` (`claude-sonnet-5-5`), `promptsVersion`, `createdAt`, `updatedAt`, and `state`: `{arm, domainIndex, domainStartedAt, startedAt, endedAt, done, turns}`. Each turn is `{role: interviewer/participant, text, domain: location/health, at (ms), source: fixed/model, model, caseId}`. `source: fixed` marks the scripted openers, cases and closing; `model` records which model wrote each reply (normally `claude-sonnet-5-5`; another model if a refusal fell back, `declined` if the fixed fallback line was used).
 - **`part2_meta/arms`** (`pilot_part2_meta`): how many people have each arm, `{open, structured, case}`. The next person gets the least-used arm.
 
-How the interview runs (all in `functions/src/interview.ts`, wording in `functions/src/prompts.ts`): location first, then health, each with a fixed opener and at most 7.5 minutes. The open arm gets up to three follow-ups per domain; the structured arm goes through the six coordinates (up to 10 answers); the case arm shows each case in T as fixed text, then up to three rounds on the inferred rule.
+How the interview runs (all in `functions/src/interview.ts`, wording in `functions/src/prompts.ts`): location first, then health, each with a fixed opener and at most 7.5 minutes. The open arm gets up to three follow-ups per domain; the structured arm asks five fixed questions, recipient, subject, attribute, aim and condition, since the app (the sender) is set by the domain (up to 10 answers, `STRUCTURED_QUESTIONS`); the case arm shows each case in T as fixed text, then up to three rounds on the inferred rule.
 
 ### Export CSVs
 

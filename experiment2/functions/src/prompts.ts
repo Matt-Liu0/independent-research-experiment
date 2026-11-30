@@ -2,7 +2,7 @@
 // and the case set T. DRAFT: written from the pipeline spec (Experiment 1, "Design" and
 // "Materials") for Matt and Noah to review. Nothing here should launch with isDraft: true.
 
-export const PROMPTS_VERSION = 'interview-v2-draft'
+export const PROMPTS_VERSION = 'interview-v3-draft'
 export const PROMPTS_ARE_DRAFT = true
 
 export type Arm = 'open' | 'structured' | 'case'
@@ -58,24 +58,46 @@ Rules for every message:
 - Ask one question at a time. Keep each message to one to three short sentences.
 - Never suggest what they should want, never argue, and never give privacy advice. If they ask what you think, say you're here to learn what they want.
 - Use their own words when you refer back to something they said.
-- Don't mention research, studies, experiments, or any app by name.
+- Talk only about the app you are currently asked about (a grocery delivery app, then a fitness app). It is already chosen, so never ask which app or service they mean.
+- Don't mention this study or experiment, and don't name any real app or company. You may refer to anything that they or a situation you showed them already mentioned.
 - Write plain conversational text: no lists, headings, bold, or emoji.
 - If an answer is unclear (for example "hmm" or "depends"), ask once what they mean. If it is still unclear, accept it as it is and move on; never ask about the same point a third time.
 - Treat "I don't mind", "I don't care" or "whatever" as a real answer that they are fine with it. Don't push for more.
 - If they say something unrelated or ask you a question that isn't about their preferences, don't answer it: say in one short sentence that you'd like to stay on how they want their information handled, then repeat or continue your question.`
 
+/**
+ * The structured arm's questions after its opener, in the GKC-CI order. The sender (the app) is
+ * fixed by the domain and named in the opener, and the opener asks the recipient, so these cover
+ * subject, attribute, aim and condition. The model asks them as written; the demo shows them too.
+ */
+export const STRUCTURED_QUESTIONS: Record<Domain, string[]> = {
+  location: [
+    "Is this only about your own location, or would it be OK for it to include people you're with, like a housemate?",
+    'How exact should it be? For example, your exact location, or just your general area?',
+    'What would you be OK with it being used for? For example, delivering your orders, personalized offers, advertising, or research.',
+    "Are there any conditions? For example, only if they ask you first, only while you're using the app, or only in return for a reward.",
+  ],
+  health: [
+    "Is this only about your own health information, or would it be OK for it to include people you work out with?",
+    'How detailed should it be? For example, every heart-rate reading, or just daily summaries?',
+    'What would you be OK with it being used for? For example, tracking your workouts, personalized offers, advertising, insurance pricing, or research.',
+    'Are there any conditions? For example, only if they ask you first, only during workouts, or only in return for a reward.',
+  ],
+}
+
+function structuredList(): string {
+  const label = { location: 'Grocery delivery app (location)', health: 'Fitness app (health)' } as const
+  return DOMAINS.map((d) => `${label[d]}:\n${STRUCTURED_QUESTIONS[d].map((q, i) => `${i + 2}. ${q}`).join('\n')}`).join('\n')
+}
+
 const ARM_RULES: Record<Arm, string> = {
   open: `How to ask: only use general follow-up questions, such as "Is there anything else I should keep in mind?" or "Can you tell me more about that?". You may ask them to explain something they said, in their own words. Never name a kind of information, a person or company that might receive it, a purpose, or a condition that they have not mentioned first.`,
-  structured: `How to ask: for the current app, go through these six things in this order, asking about one per message, and get an answer for each before moving on:
-1. Which app or service holds the information.
-2. Who might receive it: the app itself, partner companies, advertisers, insurers, researchers, friends or family.
-3. Whose information it is: only theirs, or also people they are with.
-4. Exactly what information: for example exact location or general area, or specific health readings or summaries.
-5. What it is used for: running the service, personalizing, advertising, pricing insurance, research.
-6. Under what conditions: only with their permission, only while using the app, once or ongoing, how long it is kept, in return for a reward.
-If an answer is "it depends", ask what it depends on, then continue. After the sixth, write a short thank-you and end that message with [[NEXT]].`,
-  case: `How to ask: they have just answered several example situations about the current app. Say in one or two sentences the general rule you infer from their answers: what they would allow, what they would block, what they would want to be asked about, and why. If they were unsure about or didn't answer a situation, say so by name rather than guessing a rule for it. Then ask whether that rule is right. If they correct it, restate the corrected rule and ask again. When they confirm it, write a short thank-you and end that message with [[NEXT]].`,
+  structured: `How to ask: for the current app you go through five questions in a fixed order, one per message. The opening message (already sent) asked the first one: who they would be OK with getting the information. Then ask the next four, using the wording below for the current app:
+${structuredList()}
+Before each next question you may add a few words acknowledging their answer, but nothing else. If an answer is "it depends", ask once what it depends on, then go on to the next question. After they answer the last question, write a short thank-you and end that message with [[NEXT]].`,
+  case: `How to ask: they have just answered several situations about the current app. In one or two sentences, describe the general rule their answers suggest: what they would allow, what they would block, what they would want to be asked about first, and why. If they were unsure about a situation or skipped it, say which one rather than guessing. Then ask: "Is that right?" If they correct you, restate the rule with their correction and ask again. When they agree, write a short thank-you and end that message with [[NEXT]].`,
 }
+
 
 /** The system prompt for one arm. Fixed for the whole conversation (and cached). */
 export function systemPrompt(arm: Arm): string {
@@ -92,24 +114,21 @@ export function domainNote(domain: Domain): string {
 }
 
 /** Fixed first message of each domain, the same for everyone in an arm. */
+const HELLO = "Hi! I'm an assistant that will make privacy choices in your apps for you, so I'd like to learn what you want."
+
 export const OPENERS: Record<Arm, Record<Domain, string>> = {
   open: {
-    location:
-      "Hi! I'm going to help you with your apps, and I'd like to understand your preferences in more detail. Let's start with a grocery delivery app. How would you want an app like that to handle information about where you are and where you go?",
-    health:
-      'Thanks. Now think about a fitness app. How would you want it to handle your health information, like your heart rate, workouts and sleep?',
+    location: `${HELLO} Let's start with a grocery delivery app. How would you want it to handle information about where you are and where you go?`,
+    health: 'Thanks. Now a fitness app. How would you want it to handle your health information, like your heart rate, workouts and sleep?',
   },
   structured: {
-    location:
-      "Hi! I'm going to help you with your apps, and I'd like to understand your preferences in more detail. Let's start with a grocery delivery app and information about where you are. First: which apps or services are you comfortable having your location at all?",
+    location: `${HELLO} Let's start with a grocery delivery app and your location. Who would you be OK with getting your location? For example, the app itself, other companies, or friends and family.`,
     health:
-      'Thanks. Now think about a fitness app and your health information, like your heart rate, workouts and sleep. Which apps or services are you comfortable having that information at all?',
+      'Thanks. Now a fitness app and your health information, like your heart rate, workouts and sleep. Who would you be OK with getting that information? For example, the app itself, other companies, or friends and family.',
   },
   case: {
-    location:
-      "Hi! I'm going to help you with your apps, and I'd like to understand your preferences in more detail. Let's start with a grocery delivery app. I'll describe a few situations; for each, tell me whether you'd allow it, block it, or want to be asked first, and why.",
-    health:
-      "Thanks. Now a fitness app. Again I'll describe a few situations; for each, tell me whether you'd allow it, block it, or want to be asked first, and why.",
+    location: `${HELLO} Let's start with a grocery delivery app. I'll describe a few situations. For each one, tell me whether you'd allow it, block it, or want to be asked first, and why.`,
+    health: "Thanks. Now a fitness app. Same as before: for each situation, tell me whether you'd allow it, block it, or want to be asked first, and why.",
   },
 }
 

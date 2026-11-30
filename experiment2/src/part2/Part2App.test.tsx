@@ -106,7 +106,7 @@ describe('Part 2', () => {
     const user = userEvent.setup()
     const store = new MemoryPart2Store({ ...newPart2Doc(PARAMS), stage: 'chat' })
     render(<Part2App entry={{ part: 2, mode: 'study', params: PARAMS }} store={store} interviewer={new ScriptedInterviewer()} />)
-    expect(await screen.findByText(/How would you want an app like that to handle/)).toBeInTheDocument()
+    expect(await screen.findByText(/How would you want it to handle information about where you are/)).toBeInTheDocument()
     CHAT_TIMING.wordMs = 60
     await user.type(screen.getByLabelText('Your message'), 'only while I use it')
     await user.click(screen.getByRole('button', { name: 'Send' }))

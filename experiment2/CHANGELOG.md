@@ -6,6 +6,11 @@ Every build participants see has a version (`appVersion` on each record). Bump `
 ## 0.30.0 (2026-11-30)
 
 - **Tester link `/?test=1`** (Part 1): one link the team can share and reopen without a private window. A visit with no code gets a fresh pilot code (`T` + 8 characters, `study/entry.ts` `testerSearch`), which is written into the address so a reload resumes the same session. The store already signs a pilot browser in as a new anonymous user when the code changes. The previous tester's name, app setup and neighborhood, kept on the phone, are cleared (`clearName`, `clearSetup`, `resetArea`). Before this, a shared `?code=…&pilot=1` link showed "You've already started" to anyone after the first person. Participant (`?code=…`) and pilot links behave exactly as before.
+- **Interviewer wording** (`functions/src/prompts.ts`, `interview-v3-draft`; needs a functions deploy):
+  - All three openers now say plainly who the assistant is ("an assistant that will make privacy choices in your apps for you").
+  - The structured arm no longer asks "which apps or services" right after naming the app. The app (the sender) is fixed by the domain, so the opener asks who may receive the information. The model then asks four fixed questions (`STRUCTURED_QUESTIONS`: people included, how exact, what for, conditions), the same for everyone in the arm.
+  - The base rules now tell the model never to ask which app is meant. The rule against mentioning research no longer clashes with the case-arm situations that mention a research lab.
+  - The demo interviewer uses the same texts, and a test keeps them equal.
 
 ## 0.29.0 (2026-11-15)
 
