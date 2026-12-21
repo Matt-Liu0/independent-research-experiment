@@ -1,0 +1,17 @@
+{
+  "name": "agents",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Agent pipeline for Experiments 3 and 4. Imports the battery and flows from ../experiment2/src.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.3"
+  }
+}

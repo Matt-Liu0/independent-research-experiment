@@ -1,0 +1,6 @@
+node_modules
+# Model outputs and logs can hold transcript text: never commit them.
+outputs/
+logs/
+.env
+.env.*
