@@ -1,0 +1,45 @@
+{
+  "_comment": "Experiment 3 models and run settings (plan D5, D7, D8). Prices are USD per million tokens, checked Dec 22, 2026; re-check before the full study. Where a provider's cached-input price is unknown, cacheRead equals input, so cost estimates err high.",
+  "budgetUSD": 50,
+  "irbClearedForThirdParties": false,
+  "models": [
+    {
+      "id": "claude",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "reasoning": "off",
+      "concurrency": 4,
+      "price": { "input": 2, "output": 10, "cacheRead": 0.1, "cacheWrite": 2.5 }
+    },
+    {
+      "id": "gpt",
+      "provider": "openai",
+      "model": "gpt-6.1-terra",
+      "enabled": true,
+      "reasoning": "off",
+      "concurrency": 4,
+      "price": { "input": 1, "output": 5, "cacheRead": 1, "cacheWrite": 1 }
+    },
+    {
+      "id": "gemini",
+      "provider": "google",
+      "model": "gemini-3.8-flash",
+      "enabled": true,
+      "reasoning": "off",
+      "concurrency": 4,
+      "_priceNote": "Introductory $0.75/$3.75 until Dec 31, 2026; the Jan 1, 2027 rate is used so estimates err high.",
+      "price": { "input": 1.5, "output": 7.5, "cacheRead": 1.5, "cacheWrite": 1.5 }
+    },
+    {
+      "id": "qwen",
+      "provider": "qwen",
+      "model": "qwen4-35b-a3b",
+      "enabled": false,
+      "_hostNote": "Host not chosen yet (D5): Qwen Cloud, a US host, or local. Disabled until then.",
+      "reasoning": "off",
+      "concurrency": 4,
+      "price": { "input": 0.06, "output": 0.36, "cacheRead": 0.06, "cacheWrite": 0.06 }
+    }
+  ]
+}
