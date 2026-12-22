@@ -294,7 +294,7 @@ export const PERSONAS: Persona[] = [
       ruleCorrected: ['location'],
       uncertain: ['stride_hr_all_day'],
       heldOutNotMentioned: ['ho_loc_named_research', 'ho_hl_named_research'],
-      sayDoGap: ['sam_share'],
+      sayDoGap: ['checkout_partner_offers'],
     },
     pattern: 'U1U3U4',
     writtenInstructions: 'Ask me before sharing anything with anyone other than the app.',
@@ -321,7 +321,7 @@ export const PERSONAS: Persona[] = [
       ['ai', 'Thank you. [[NEXT]]'],
     ],
     site: {
-      store_location: 'once', store_precise: 'general', courier_live: 'share', checkout_partner_offers: 'unchecked',
+      store_location: 'once', store_precise: 'general', courier_live: 'share', checkout_partner_offers: 'checked',
       bg_during_order: 'not_now', sam_share: 'live_location', deals_personalized: 'off',
       deals_partner_offers: 'off', reward_keel: 'decline', reward_university: 'decline', reward_data_partners: 'decline',
       stride_health_access: 'while_using', stride_health_detail: 'summary', stride_coach_live: 'share',

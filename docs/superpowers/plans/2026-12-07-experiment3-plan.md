@@ -73,7 +73,7 @@ Effort is in focused days for one person. TypeScript or Python is decision D1. P
 
 ### Step 3. Loaders, flow labels and the data guard (1 day)
 - **Create:** `agents/src/data/load.ts` (reads `transcripts.jsonl`, `verdicts.csv`, `flows.csv`, `battery-codebook.csv`), `agents/src/data/render.ts` (turns → plain "Assistant: / User:" text, with no `source`, `model` or `caseId`), `agents/src/data/labels.ts`, `agents/src/guard.ts`.
-- **Labels:** for site flows, unstable (if repeated and `unstable` or `uncertain`), otherwise consistent or say–do gap. Held-out flows get none. This follows discrepancy 6.
+- **Labels:** for site flows, unstable (if repeated and `unstable` or `uncertain`), otherwise consistent or say–do gap, or `ask_not_offered` (D9). Site flows with no site choice get `no_site_choice`. Held-out flows get none. This follows discrepancy 6.
 - **Guard:** the runner refuses to send any transcript to a non-Anthropic provider unless the transcript is `synthetic: true` or the config has `irbClearedForThirdParties: true`. The check runs in code, before the request is built. Interviews with `done: false` are excluded and counted.
 - **Tests:** label rules on the fixtures; the guard throws for a non-synthetic transcript sent to a fake "openai" adapter; the rendered text contains none of the metadata fields.
 
@@ -142,6 +142,8 @@ Effort is in focused days for one person. TypeScript or Python is decision D1. P
 - **D6. Definition of `mentioned`** (deck covariate). Options: hand coding of each transcript × flow, an automatic rule from the CI vocabulary, or the agent's own "not discussed". The last one is circular, so it's not recommended.
 - **D7. Temperature and reasoning settings.** Three runs only show variability at temperature > 0. Pick one value for all models (for example the provider default of 1.0), or a fixed 0.7. Decide reasoning or thinking effort per model and record it.
 - **D8. Cost cap and caching.** Set a dollar cap for December and one for the full study. Turn on prompt caching where offered, and check each provider's minimum cacheable prefix: short open-arm transcripts may be below it.
+- **D9. "Ask" against a site with no ask option.** The questionnaire offers allow/ask/block, but the site offers an ask choice (Allow once) only on `store_location` and `stride_health_access`. The export's `sayDoAgree` counts every other "ask" as a say–do gap.
+  - *Decided Dec 22, 2026:* in the Experiment 3 labels, "ask" on a flow without an ask option is labeled `ask_not_offered`: neither consistent nor a gap, but counted and reported. The export's `sayDoAgree` is unchanged. Raise with Noah: Experiment 2's say–do numbers have the same issue.
 - **Also:** which regression is primary (deck vs. spec); whether D0 and form-input conditions are in scope; one call per item (spec) vs. one call for all items.
 
 ## Risks
