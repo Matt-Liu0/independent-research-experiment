@@ -46,7 +46,7 @@ export interface CompletionResult {
 }
 
 export interface ModelClient {
-  /** Used by the data guard, so it must be the real provider: "anthropic", "openai", "google", "qwen" or "fake". */
+  /** Used by the data guard, so it must be the real provider: "anthropic", "openai", "google", "deepinfra" or "fake". */
   readonly provider: string
   readonly model: string
   complete(request: CompletionRequest): Promise<CompletionResult>

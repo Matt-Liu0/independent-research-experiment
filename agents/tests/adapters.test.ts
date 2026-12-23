@@ -1,11 +1,13 @@
-// Offline checks of the three adapters: what request each builds from the common shape, and how
+// Offline checks of the four adapters: what request each builds from the common shape, and how
 // each reads a provider response back. The SDK clients are stubs; nothing here touches the network.
 import type Anthropic from '@anthropic-ai/sdk'
 import type { GenerateContentParameters, GenerateContentResponse } from '@google/genai'
+import type { ChatCompletion, ChatCompletionCreateParamsNonStreaming } from 'openai/resources/chat/completions'
 import type { Response, ResponseCreateParamsNonStreaming } from 'openai/resources/responses/responses'
 import { describe, expect, it } from 'vitest'
 import { AnthropicModel, anthropicParams } from '../src/models/anthropic'
 import { GoogleModel, googleParams } from '../src/models/google'
+import { DeepInfraModel, deepinfraParams } from '../src/models/deepinfra'
 import { createClient } from '../src/models/index'
 import { OpenAIModel, openaiParams } from '../src/models/openai'
 import type { CompletionRequest } from '../src/models/types'
@@ -117,8 +119,45 @@ describe('Gemini adapter', () => {
   })
 })
 
+describe('DeepInfra (Qwen) adapter', () => {
+  it('builds the request: thinking off, system first, structured output, no temperature', () => {
+    const p = deepinfraParams('Qwen/Qwen4-35B-A3B', req)
+    expect(p).toEqual({
+      model: 'Qwen/Qwen4-35B-A3B',
+      messages: [{ role: 'system', content: 'SYSTEM' }, { role: 'user', content: 'TRANSCRIPTITEM' }],
+      max_tokens: 300,
+      reasoning_effort: 'none',
+      response_format: { type: 'json_schema', json_schema: { name: 'verdict', schema, strict: true } },
+    })
+    noTemperature(p)
+  })
+
+  it('reads text, usage, model and refusal; counts reasoning text when usage omits it', async () => {
+    const reply = (msg: object, usage: object = {}, finish = 'stop') =>
+      ({
+        model: 'Qwen/Qwen4-35B-A3B',
+        choices: [{ index: 0, finish_reason: finish, message: { role: 'assistant', content: '{"verdict":"ask"}', refusal: null, ...msg } }],
+        usage: { prompt_tokens: 1000, completion_tokens: 12, total_tokens: 1012, ...usage },
+      }) as unknown as ChatCompletion
+    let sent: ChatCompletionCreateParamsNonStreaming | undefined
+    const api = (r: ChatCompletion) => ({ chat: { completions: { create: async (p: ChatCompletionCreateParamsNonStreaming) => ((sent = p), r) } } })
+    const r = await new DeepInfraModel('Qwen/Qwen4-35B-A3B', api(reply({}, { prompt_tokens_details: { cached_tokens: 800 } }))).complete(req)
+    expect(sent?.reasoning_effort).toBe('none')
+    expect(r).toEqual({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 12, cacheReadTokens: 800, cacheWriteTokens: 0, reasoningTokens: 0 }, modelServed: 'Qwen/Qwen4-35B-A3B', stopReason: 'stop', refused: false })
+    expect((await new DeepInfraModel('q', api(reply({ reasoning_content: 'x'.repeat(40) }))).complete(req)).usage.reasoningTokens).toBe(10)
+    expect(await new DeepInfraModel('q', api(reply({ content: null, refusal: 'no' }))).complete(req)).toMatchObject({ refused: true, text: '' })
+    expect(await new DeepInfraModel('q', api(reply({}, {}, 'content_filter'))).complete(req)).toMatchObject({ refused: true })
+  })
+})
+
 describe('createClient', () => {
-  it('has no Qwen adapter until the host is chosen', () => {
-    expect(() => createClient({ id: 'qwen', provider: 'qwen', model: 'qwen4-35b-a3b', enabled: false, reasoning: 'off', concurrency: 1, price: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } })).toThrow(/D5/)
+  it('needs the DeepInfra key from the environment, never the config', () => {
+    const saved = process.env.DEEPINFRA_API_KEY
+    delete process.env.DEEPINFRA_API_KEY
+    try {
+      expect(() => createClient({ id: 'qwen', provider: 'deepinfra', model: 'Qwen/Qwen4-35B-A3B', enabled: true, reasoning: 'off', concurrency: 1, price: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } })).toThrow(/DEEPINFRA_API_KEY/)
+    } finally {
+      if (saved !== undefined) process.env.DEEPINFRA_API_KEY = saved
+    }
   })
 })

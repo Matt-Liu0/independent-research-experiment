@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-export const PROVIDERS = ['anthropic', 'openai', 'google', 'qwen', 'fake'] as const
+export const PROVIDERS = ['anthropic', 'openai', 'google', 'deepinfra', 'fake'] as const
 export type Provider = (typeof PROVIDERS)[number]
 
 /** USD per million tokens. */

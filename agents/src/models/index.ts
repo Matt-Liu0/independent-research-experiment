@@ -2,6 +2,7 @@
 // loaded by the scripts), never from the config file.
 import { AnthropicModel } from './anthropic'
 import type { ModelConfig } from './config'
+import { DeepInfraModel } from './deepinfra'
 import { GoogleModel } from './google'
 import { OpenAIModel } from './openai'
 import type { ModelClient } from './types'
@@ -14,8 +15,8 @@ export function createClient(m: ModelConfig): ModelClient {
       return new OpenAIModel(m.model)
     case 'google':
       return new GoogleModel(m.model)
-    case 'qwen':
-      throw new Error(`"${m.id}": the Qwen host is not chosen yet (plan D5), so there is no adapter`)
+    case 'deepinfra':
+      return new DeepInfraModel(m.model)
     case 'fake':
       throw new Error(`"${m.id}": fake models are built in tests, not from the config`)
   }

@@ -31,7 +31,7 @@ describe('config/models.json', () => {
       'anthropic:claude-sonnet-5-5:true',
       'openai:gpt-6.1-terra:true',
       'google:gemini-3.8-flash:true',
-      'qwen:qwen4-35b-a3b:false',
+      'deepinfra:Qwen/Qwen4-35B-A3B:true',
     ])
     expect(c.models.every((m) => m.reasoning === 'off')).toBe(true)
   })

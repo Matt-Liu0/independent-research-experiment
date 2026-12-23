@@ -33,13 +33,13 @@
     },
     {
       "id": "qwen",
-      "provider": "qwen",
-      "model": "qwen4-35b-a3b",
-      "enabled": false,
-      "_hostNote": "Host not chosen yet (D5): Qwen Cloud, a US host, or local. Disabled until then.",
+      "provider": "deepinfra",
+      "model": "Qwen/Qwen4-35B-A3B",
+      "enabled": true,
+      "_hostNote": "D5: hosted by DeepInfra (US, listed as zero retention), served at fp4. Prices from deepinfra.com, Dec 23, 2026.",
       "reasoning": "off",
       "concurrency": 4,
-      "price": { "input": 0.06, "output": 0.36, "cacheRead": 0.06, "cacheWrite": 0.06 }
+      "price": { "input": 0.06, "output": 0.36, "cacheRead": 0.003, "cacheWrite": 0.06 }
     }
   ]
 }

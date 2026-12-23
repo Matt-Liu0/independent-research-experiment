@@ -23,7 +23,7 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 const ENV_FILE = here('../.env')
 const LOG = here('../logs/smoke.jsonl')
 const SMOKE_CAP_USD = 1
-const KEY_OF: Record<string, string> = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', google: 'GEMINI_API_KEY' }
+const KEY_OF: Record<string, string> = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', google: 'GEMINI_API_KEY', deepinfra: 'DEEPINFRA_API_KEY' }
 
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 const run = loadRunConfig()
