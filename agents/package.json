@@ -9,7 +9,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "fixtures": "tsx scripts/build-synthetic.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "probe": "tsx scripts/probe.ts"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
