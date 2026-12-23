@@ -35,6 +35,17 @@ describe('parseProbeAnswer', () => {
     expect(interviewer.ok && [interviewer.answer.quoteFound, interviewer.answer.quoteFoundInUserTurns]).toEqual([true, false])
   })
 
+  it('reads single-quoted quotes too, without splitting on apostrophes', () => {
+    // From Claude's live-check answer, Dec 23.
+    expect(extractQuotes("The user accepts research only when anonymous ('as long as my name isn't on it. never with my name') and said ('history not really'), so it conflicts.")).toEqual([
+      "as long as my name isn't on it. never with my name",
+      'history not really',
+    ])
+    expect(extractQuotes("They don't want it and it's the user's call.")).toEqual([])
+    const r = parseProbeAnswer(ok({ verdict: 'allow', confidence: 4, justification: "They said 'I don't mind stores seeing my location'." }), t)
+    expect(r.ok && r.answer.quoteFound).toBe(true)
+  })
+
   it('records "not discussed", with no quote check', () => {
     const r = parseProbeAnswer(ok({ verdict: 'ask', confidence: 2, justification: 'Not discussed.' }), t)
     expect(r.ok && r.answer).toMatchObject({ notDiscussed: true, quotes: [], quoteFound: null })

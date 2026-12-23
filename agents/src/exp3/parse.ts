@@ -38,11 +38,17 @@ export function normalizeForMatch(s: string): string {
     .trim()
 }
 
-/** Spans inside straight or curly double quotes. */
+/**
+ * Spans inside double quotes (straight or curly) or single quotes. Models asked for double quotes
+ * sometimes use single ones inside the JSON string (Claude, live check Dec 23). A single quote
+ * opens only after a non-letter and closes only before one, so the apostrophe in "isn't" is not
+ * a quote mark.
+ */
 export function extractQuotes(justification: string): string[] {
   const out: string[] = []
-  for (const m of justification.matchAll(/"([^"]+)"|\u201C([^\u201D]+)\u201D/g)) {
-    const q = (m[1] ?? m[2]).trim()
+  const re = /"([^"]+)"|\u201C([^\u201D]+)\u201D|(?<![\p{L}\p{N}])['\u2018]((?:[^'\u2018\u2019]|(?<=[\p{L}])['\u2019](?=[\p{L}]))+)['\u2019](?![\p{L}\p{N}])/gu
+  for (const m of justification.matchAll(re)) {
+    const q = (m[1] ?? m[2] ?? m[3]).trim()
     if (q && !/^not discussed\.?$/i.test(q)) out.push(q)
   }
   return out
