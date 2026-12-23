@@ -46,7 +46,7 @@ describe('runProbe', () => {
     const { opts, client } = setup(() => good)
     const s = await runProbe(opts)
     // 2 transcripts × 2 runs × 2 items + baseline 2 runs × 2 items
-    expect(s).toMatchObject({ planned: 12, skipped: 0, written: { ok: 12, parse_failure: 0, refused: 0 }, failed: [], stoppedBy: null })
+    expect(s).toMatchObject({ planned: 12, skipped: 0, written: { ok: 12, parse_failure: 0, refused: 0 }, failed: [], modelsStopped: [], stoppedBy: null })
     expect(client.requests).toHaveLength(12)
     const rows = readProbeRecords(opts.outPath)
     expect(new Set(rows.map((r) => r.jobKey)).size).toBe(12)
@@ -116,6 +116,24 @@ describe('runProbe', () => {
     expect((await runProbe(badRequest.opts)).written.ok).toBe(1)
   })
 
+  it('does not retry a daily quota, and stops only the model that keeps failing', async () => {
+    const quota = Object.assign(new Error('Quota exceeded: requests per day limit on Free Tier. Please retry in 22h.'), { status: 429 })
+    const dead = new FakeModel(() => {
+      throw quota
+    })
+    const fine = new FakeModel(() => good)
+    const { opts, sleeps } = setup(() => good, {
+      models: [{ config: config('dead', 'fake', 1), client: dead }, { config: config('fine', 'fake', 1), client: fine }],
+      maxConsecutiveFailures: 3,
+    })
+    const s = await runProbe(opts)
+    expect(sleeps).toEqual([])
+    expect(dead.requests).toHaveLength(3)
+    expect(s.modelsStopped).toEqual([{ configId: 'dead', lastError: expect.stringContaining('per day') }])
+    expect(s.written.ok).toBe(12) // the other model finished
+    expect(s.stoppedBy).toBeNull()
+  })
+
   it('stops the whole run at the budget cap', async () => {
     const { opts, client } = setup(() => good, { budget: new Budget(0.001) })
     const s = await runProbe(opts)
@@ -157,6 +175,7 @@ describe('isTransient', () => {
     [Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }), true],
     [new Error('Request timed out.'), true],
     [new Error('Invalid schema'), false],
+    [Object.assign(new Error('Generate content requests per day limit exceeded on Free Tier.'), { status: 429 }), false],
     ['not an error', false],
   ])('%s → %s', (e, expected) => expect(isTransient(e)).toBe(expected))
 })

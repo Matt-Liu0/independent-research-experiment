@@ -141,6 +141,7 @@ if (summary.failed.length) {
   console.log(`${summary.failed.length} job(s) failed after retries and will run again next time:`)
   for (const f of summary.failed.slice(0, 10)) console.log(`  ${f.jobKey}: ${f.error}`)
 }
+for (const m of summary.modelsStopped) console.log(`Model ${m.configId} was stopped after repeated failures; its remaining jobs were not tried. Last error: ${m.lastError.slice(0, 300)}`)
 console.log(`Spent this run: $${(budget.spentUSD - spent).toFixed(4)}; total $${budget.spentUSD.toFixed(4)} of $${run.budgetUSD}.`)
 if (summary.stoppedBy) {
   console.log(`STOPPED (${summary.stoppedBy.reason}): ${summary.stoppedBy.message}`)

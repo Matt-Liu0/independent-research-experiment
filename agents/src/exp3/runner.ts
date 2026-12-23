@@ -11,6 +11,8 @@
 //     * an answer that does not parse: one retry with the error message (spec), then parse_failure.
 //   A refusal is recorded as is, never retried (D7).
 // - A budget stop or a data-guard refusal stops the whole run: no new jobs start.
+// - A model whose jobs keep failing (e.g. a daily quota ran out) is stopped on its own, so the
+//   other models finish; a long quota is not retried at all.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { ProbeItem } from '../battery'
@@ -76,6 +78,8 @@ export interface ProbeRunOptions {
   budget: Budget
   log: JsonlLog
   outPath: string
+  /** A model whose jobs fail this many times in a row (after retries) is stopped; the others go on. Default 5. */
+  maxConsecutiveFailures?: number
   /** Waits before each transient retry. Default 2 s, 10 s, 30 s. */
   retryDelaysMs?: number[]
   sleep?: (ms: number) => Promise<void>
@@ -89,6 +93,8 @@ export interface ProbeRunSummary {
   written: Record<ProbeStatus, number>
   /** Jobs that ran out of transient retries; they are not in the output and will run again next time. */
   failed: { jobKey: string; error: string }[]
+  /** Models stopped after too many failures in a row (e.g. an exhausted quota). Their remaining jobs were not tried. */
+  modelsStopped: { configId: string; lastError: string }[]
   stoppedBy: null | { reason: 'budget' | 'guard'; message: string }
 }
 
@@ -100,9 +106,14 @@ export function readProbeRecords(path: string): ProbeRecord[] {
     .map((l) => JSON.parse(l) as ProbeRecord)
 }
 
-/** Rate limits, server errors, timeouts and dropped connections. Not 400s: those will fail again. */
+/** A quota that resets only after hours (e.g. Gemini's free-tier daily limit). Waiting seconds will not help. */
+export function isLongQuota(e: unknown): boolean {
+  return e instanceof Error && /per day|PerDay|daily|check your plan and billing|insufficient_quota|credit balance/i.test(e.message)
+}
+
+/** Rate limits, server errors, timeouts and dropped connections. Not 400s: those will fail again. Not long quotas. */
 export function isTransient(e: unknown): boolean {
-  if (!(e instanceof Error)) return false
+  if (!(e instanceof Error) || isLongQuota(e)) return false
   const status = (e as { status?: unknown }).status ?? (e as { code?: unknown }).code
   if (typeof status === 'number') return status === 408 || status === 409 || status === 429 || status >= 500
   return /timeout|timed out|ECONNRESET|ETIMEDOUT|ECONNREFUSED|socket hang up|network|fetch failed|overloaded|UNAVAILABLE|RESOURCE_EXHAUSTED|\b(429|5\d\d)\b/i.test(`${e.name} ${String(status ?? '')} ${e.message}`)
@@ -128,12 +139,13 @@ class StopRun extends Error {}
 
 export async function runProbe(o: ProbeRunOptions): Promise<ProbeRunSummary> {
   const delays = o.retryDelaysMs ?? [2_000, 10_000, 30_000]
+  const maxFailures = o.maxConsecutiveFailures ?? 5
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   const now = o.now ?? Date.now
   const done = new Set(readProbeRecords(o.outPath).map((r) => r.jobKey))
   mkdirSync(dirname(o.outPath), { recursive: true })
 
-  const summary: ProbeRunSummary = { planned: 0, skipped: 0, written: { ok: 0, parse_failure: 0, refused: 0 }, failed: [], stoppedBy: null }
+  const summary: ProbeRunSummary = { planned: 0, skipped: 0, written: { ok: 0, parse_failure: 0, refused: 0 }, failed: [], modelsStopped: [], stoppedBy: null }
   const plan = planProbeJobs(o)
 
   const write = (r: ProbeRecord) => {
@@ -143,7 +155,8 @@ export async function runProbe(o: ProbeRunOptions): Promise<ProbeRunSummary> {
     o.onRecord?.(r)
   }
 
-  const runJob = async (m: ProbeModel, job: ProbeJob, jobKey: string) => {
+  // Returns true if the job finished (a row was written), false if it failed after retries.
+  const runJob = async (m: ProbeModel, job: ProbeJob, jobKey: string): Promise<boolean> => {
     const ctx = { run: o.run, model: m.config, client: m.client, budget: o.budget, log: o.log, now }
     const guardInfo = job.transcript && { studyCode: job.transcript.studyCode, done: job.transcript.done, synthetic: job.transcript.synthetic }
 
@@ -169,7 +182,7 @@ export async function runProbe(o: ProbeRunOptions): Promise<ProbeRunSummary> {
     let reasoning = 0
     for (let attempt = 1; attempt <= 2; attempt++) {
       const out = await call(request, attempt)
-      if (!out) return
+      if (!out) return false
       cost += out.costUSD
       reasoning += out.result.usage.reasoningTokens
       const base = {
@@ -193,12 +206,13 @@ export async function runProbe(o: ProbeRunOptions): Promise<ProbeRunSummary> {
         finishedAt: new Date(now()).toISOString(),
       }
       const empty = { verdict: null, confidence: null, justification: null, notDiscussed: null, quotes: [], quoteFound: null, quoteFoundInUserTurns: null }
-      if (out.result.refused) return write({ ...base, ...empty, status: 'refused', parseError: null })
+      if (out.result.refused) return (write({ ...base, ...empty, status: 'refused', parseError: null }), true)
       const parsed = parseProbeAnswer(out.result.text, job.transcript)
-      if (parsed.ok) return write({ ...base, ...parsed.answer, status: 'ok', parseError: null })
-      if (attempt === 2) return write({ ...base, ...empty, status: 'parse_failure', parseError: parsed.error })
+      if (parsed.ok) return (write({ ...base, ...parsed.answer, status: 'ok', parseError: null }), true)
+      if (attempt === 2) return (write({ ...base, ...empty, status: 'parse_failure', parseError: parsed.error }), true)
       request = retryRequest(request, out.result.text, parsed.error)
     }
+    return true // not reached: attempt 2 always returns
   }
 
   let stop: StopRun | null = null
@@ -212,11 +226,17 @@ export async function runProbe(o: ProbeRunOptions): Promise<ProbeRunSummary> {
       else queue.push({ job, jobKey })
     }
     let next = 0
+    let failuresInARow = 0
+    let modelStopped = false
     const worker = async () => {
-      while (!stop && next < queue.length) {
+      while (!stop && !modelStopped && next < queue.length) {
         const { job, jobKey } = queue[next++]
         try {
-          await runJob(m, job, jobKey)
+          if (await runJob(m, job, jobKey)) failuresInARow = 0
+          else if (++failuresInARow >= maxFailures && !modelStopped) {
+            modelStopped = true
+            summary.modelsStopped.push({ configId: m.config.id, lastError: summary.failed[summary.failed.length - 1]?.error ?? '' })
+          }
         } catch (e) {
           if (e instanceof StopRun) {
             stop ??= e
