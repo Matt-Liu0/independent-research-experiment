@@ -34,6 +34,7 @@ export function openaiResult(r: Response): CompletionResult {
       outputTokens: r.usage?.output_tokens ?? 0,
       cacheReadTokens: cached,
       cacheWriteTokens: 0,
+      reasoningTokens: r.usage?.output_tokens_details?.reasoning_tokens ?? 0,
     },
     modelServed: r.model,
     stopReason: r.status === 'incomplete' ? (r.incomplete_details?.reason ?? 'incomplete') : (r.status ?? null),

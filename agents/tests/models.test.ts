@@ -49,7 +49,7 @@ describe('config/models.json', () => {
 
 describe('cost', () => {
   it('prices each kind of token', () => {
-    expect(costUSD({ inputTokens: 1_000_000, outputTokens: 100_000, cacheReadTokens: 2_000_000, cacheWriteTokens: 0 }, price)).toBeCloseTo(2 + 1 + 0.2)
+    expect(costUSD({ inputTokens: 1_000_000, outputTokens: 100_000, cacheReadTokens: 2_000_000, cacheWriteTokens: 0, reasoningTokens: 0 }, price)).toBeCloseTo(2 + 1 + 0.2)
   })
 
   it('estimates high: the worst case covers what the fake model reports', async () => {

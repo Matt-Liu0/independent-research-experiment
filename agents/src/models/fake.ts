@@ -22,7 +22,7 @@ export class FakeModel implements ModelClient {
     const r = typeof reply === 'string' ? { text: reply } : reply
     const text = r.text ?? ''
     const chars = request.system.length + request.messages.reduce((n, m) => n + textOf(m.content).length, 0)
-    const usage: Usage = r.usage ?? { inputTokens: Math.ceil(chars / 4), outputTokens: Math.ceil(text.length / 4), cacheReadTokens: 0, cacheWriteTokens: 0 }
+    const usage: Usage = r.usage ?? { inputTokens: Math.ceil(chars / 4), outputTokens: Math.ceil(text.length / 4), cacheReadTokens: 0, cacheWriteTokens: 0, reasoningTokens: 0 }
     return { text, usage, modelServed: r.modelServed ?? this.model, stopReason: r.stopReason ?? 'end_turn', refused: r.refused ?? false }
   }
 }

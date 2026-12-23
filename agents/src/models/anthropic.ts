@@ -33,6 +33,7 @@ export function anthropicResult(r: Anthropic.Message): CompletionResult {
       outputTokens: r.usage.output_tokens,
       cacheReadTokens: r.usage.cache_read_input_tokens ?? 0,
       cacheWriteTokens: r.usage.cache_creation_input_tokens ?? 0,
+      reasoningTokens: r.usage.output_tokens_details?.thinking_tokens ?? 0,
     },
     modelServed: r.model,
     stopReason: r.stop_reason,

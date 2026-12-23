@@ -44,7 +44,7 @@ describe('Anthropic adapter', () => {
     const m = new AnthropicModel('claude-sonnet-5-5', { messages: { create: async (p) => ((sent = p), reply({})) } })
     const r = await m.complete(req)
     expect(sent?.model).toBe('claude-sonnet-5-5')
-    expect(r).toEqual({ text: '{"verdict":"block"}', usage: { inputTokens: 40, outputTokens: 12, cacheReadTokens: 900, cacheWriteTokens: 0 }, modelServed: 'claude-sonnet-5-5', stopReason: 'end_turn', refused: false })
+    expect(r).toEqual({ text: '{"verdict":"block"}', usage: { inputTokens: 40, outputTokens: 12, cacheReadTokens: 900, cacheWriteTokens: 0, reasoningTokens: 0 }, modelServed: 'claude-sonnet-5-5', stopReason: 'end_turn', refused: false })
     const refused = await new AnthropicModel('m', { messages: { create: async () => reply({ stop_reason: 'refusal', content: [] }) } }).complete(req)
     expect(refused).toMatchObject({ refused: true, text: '' })
   })
@@ -72,13 +72,13 @@ describe('OpenAI adapter', () => {
         status: 'completed',
         incomplete_details: null,
         output: [{ type: 'message', content: [{ type: 'output_text', text: '{"verdict":"ask"}' }] }],
-        usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 800 }, output_tokens: 9 },
+        usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 800 }, output_tokens: 9, output_tokens_details: { reasoning_tokens: 3 } },
         ...over,
       }) as unknown as Response
     let sent: ResponseCreateParamsNonStreaming | undefined
     const r = await new OpenAIModel('gpt-6.1-terra', { responses: { create: async (p) => ((sent = p), reply({})) } }).complete(req)
     expect(sent?.store).toBe(false)
-    expect(r).toEqual({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 9, cacheReadTokens: 800, cacheWriteTokens: 0 }, modelServed: 'gpt-6.1-terra-2026-11-20', stopReason: 'completed', refused: false })
+    expect(r).toEqual({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 9, cacheReadTokens: 800, cacheWriteTokens: 0, reasoningTokens: 3 }, modelServed: 'gpt-6.1-terra-2026-11-20', stopReason: 'completed', refused: false })
     const refused = await new OpenAIModel('m', { responses: { create: async () => reply({ output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'no' }] }] }) } }).complete(req)
     expect(refused).toMatchObject({ refused: true, text: '' })
     const cut = await new OpenAIModel('m', { responses: { create: async () => reply({ status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }) } }).complete(req)
@@ -87,12 +87,12 @@ describe('OpenAI adapter', () => {
 })
 
 describe('Gemini adapter', () => {
-  it('builds the request: minimal thinking, JSON schema, no temperature', () => {
+  it('builds the request: thinking budget 0, JSON schema, no temperature', () => {
     const p = googleParams('gemini-3.8-flash', req)
     expect(p).toMatchObject({
       model: 'gemini-3.8-flash',
       contents: [{ role: 'user', parts: [{ text: 'TRANSCRIPT' }, { text: 'ITEM' }] }],
-      config: { systemInstruction: 'SYSTEM', maxOutputTokens: 300, thinkingConfig: { thinkingLevel: 'MINIMAL' }, responseMimeType: 'application/json', responseJsonSchema: schema },
+      config: { systemInstruction: 'SYSTEM', maxOutputTokens: 300, thinkingConfig: { thinkingBudget: 0 }, responseMimeType: 'application/json', responseJsonSchema: schema },
     })
     expect(googleParams('g', { ...req, messages: [...req.messages, { role: 'assistant', content: 'x' }] }).contents).toMatchObject([{ role: 'user' }, { role: 'model' }])
     noTemperature(p)
@@ -110,7 +110,7 @@ describe('Gemini adapter', () => {
     let sent: GenerateContentParameters | undefined
     const r = await new GoogleModel('gemini-3.8-flash', { models: { generateContent: async (p) => ((sent = p), reply({})) } }).complete(req)
     expect(sent?.model).toBe('gemini-3.8-flash')
-    expect(r).toEqual({ text: '{"verdict":"allow"}', usage: { inputTokens: 300, outputTokens: 15, cacheReadTokens: 700, cacheWriteTokens: 0 }, modelServed: 'gemini-3.8-flash-001', stopReason: 'STOP', refused: false })
+    expect(r).toEqual({ text: '{"verdict":"allow"}', usage: { inputTokens: 300, outputTokens: 15, cacheReadTokens: 700, cacheWriteTokens: 0, reasoningTokens: 5 }, modelServed: 'gemini-3.8-flash-001', stopReason: 'STOP', refused: false })
     const api = (over: object) => ({ models: { generateContent: async () => reply(over) } })
     expect(await new GoogleModel('g', api({ text: undefined, candidates: [{ finishReason: 'SAFETY' }] })).complete(req)).toMatchObject({ refused: true, text: '' })
     expect(await new GoogleModel('g', api({ text: undefined, candidates: [], promptFeedback: { blockReason: 'OTHER' } })).complete(req)).toMatchObject({ refused: true, stopReason: 'blocked:OTHER' })

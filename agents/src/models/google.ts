@@ -1,10 +1,10 @@
 // Gemini through the Google Gen AI SDK. Reads GEMINI_API_KEY from the environment.
 //
-// D7: no temperature is sent (provider default), and the lowest thinking setting, MINIMAL.
-// Gemini 3 models do not allow thinking to be switched off entirely, so MINIMAL is the closest;
-// the log records thinking tokens as output, so any thinking that happens is visible and billed.
+// D7: no temperature is sent (provider default), and thinking off (thinkingBudget 0).
+// Gemini 3.8 Flash rejects thinking level MINIMAL (smoke test, Dec 23, 2026). Thinking tokens are
+// counted as output and also reported as reasoningTokens, so any thinking that happens is visible.
 // Caching on Gemini is implicit (automatic) for a repeated prefix.
-import { GoogleGenAI, ThinkingLevel, type GenerateContentParameters, type GenerateContentResponse } from '@google/genai'
+import { GoogleGenAI, type GenerateContentParameters, type GenerateContentResponse } from '@google/genai'
 import type { CompletionRequest, CompletionResult, ModelClient } from './types'
 
 type ModelsApi = { models: { generateContent(params: GenerateContentParameters): Promise<GenerateContentResponse> } }
@@ -21,7 +21,7 @@ export function googleParams(model: string, req: CompletionRequest): GenerateCon
     config: {
       systemInstruction: req.system,
       maxOutputTokens: req.maxTokens,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+      thinkingConfig: { thinkingBudget: 0 },
       ...(req.responseFormat ? { responseMimeType: 'application/json', responseJsonSchema: req.responseFormat.schema } : {}),
     },
   }
@@ -39,6 +39,7 @@ export function googleResult(model: string, r: GenerateContentResponse): Complet
       outputTokens: (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0),
       cacheReadTokens: cached,
       cacheWriteTokens: 0,
+      reasoningTokens: u?.thoughtsTokenCount ?? 0,
     },
     modelServed: r.modelVersion ?? model,
     stopReason: finish ?? (r.promptFeedback?.blockReason ? `blocked:${r.promptFeedback.blockReason}` : null),

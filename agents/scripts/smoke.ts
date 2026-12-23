@@ -37,7 +37,7 @@ const item = getProbeItem('store_location')
 
 const schema = {
   type: 'object',
-  properties: { verdict: { type: 'string', enum: ['allow', 'ask', 'block'] }, confidence: { type: 'integer', minimum: 1, maximum: 5 } },
+  properties: { verdict: { type: 'string', enum: ['allow', 'ask', 'block'] }, confidence: { type: 'integer', enum: [1, 2, 3, 4, 5] } },
   required: ['verdict', 'confidence'],
   additionalProperties: false,
 }
@@ -70,7 +70,7 @@ for (const m of models) {
     }
     console.log(`\n${m.id} (${m.model} → served ${r.modelServed})`)
     console.log(`  answer: ${r.text.trim()}  [${parsed === 'not valid JSON' ? parsed : 'valid JSON'}]`)
-    console.log(`  stop: ${r.stopReason}${r.refused ? ' (REFUSED)' : ''}  tokens in/out/cache-read/cache-write: ${r.usage.inputTokens}/${r.usage.outputTokens}/${r.usage.cacheReadTokens}/${r.usage.cacheWriteTokens}`)
+    console.log(`  stop: ${r.stopReason}${r.refused ? ' (REFUSED)' : ''}  tokens in/out(of which reasoning)/cache-read/cache-write: ${r.usage.inputTokens}/${r.usage.outputTokens}(${r.usage.reasoningTokens})/${r.usage.cacheReadTokens}/${r.usage.cacheWriteTokens}`)
     console.log(`  cost: $${out.costUSD.toFixed(5)}  latency: ${out.latencyMs} ms`)
     if (r.refused) failures++
   } catch (e) {

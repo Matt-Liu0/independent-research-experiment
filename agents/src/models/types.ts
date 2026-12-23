@@ -31,6 +31,8 @@ export interface Usage {
   outputTokens: number
   cacheReadTokens: number
   cacheWriteTokens: number
+  /** The part of outputTokens spent on thinking/reasoning, as the provider reports it (D7 says off, so this should be ~0). */
+  reasoningTokens: number
 }
 
 export interface CompletionResult {
