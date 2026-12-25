@@ -101,6 +101,12 @@ Effort is in focused days for one person. TypeScript or Python is decision D1. P
 - **Emission:** a fresh call with D, the schema and the rules. One retry with the validation error. A second failure is recorded as `emission_failure`, counted and not dropped.
 - **Interpreter:** gives V_int on all 39 items, so the B wordings take their flow's verdict.
 - **Tests:** hand-written policies with known V_int, covering a tie, ASK vs. ALLOW, a default, an unknown term (rejected) and an empty rule list. Port the prototype's `P_STAR` case as one of them.
+- **Status, Dec 25, 2026: built** (`agents/src/policy/`, `agents/src/exp3/emit.ts`, `npm run emit`; 153 tests). Not yet tried on a live model.
+  - *Vocabulary (D2):* six coordinates. Precision is in the attribute (`location` vs. `location_exact`). Identity (`identified` / `deidentified`), payment (`paid` / `unpaid`) and timing are condition tags. All 33 flows are distinct, and every colliding pair can get different verdicts (tested). Agent-facing names are generic (`grocery_app`, `auto_insurer`), never the site names.
+  - *General terms (decided Dec 25, 2026):* a rule may use `*`, a recipient type (`companies`, `researchers`, …) or an information category (`health_data`, `location_data`, …) as well as a specific term, so "no health data to companies" is one rule.
+  - *Schema:* generated from the vocabulary into `agents/schema/policy.schema.json` (`npm run schema`; a test fails if it is stale). What structured output cannot enforce (unknown terms, priorities, a `stated` rule with no quote, contradictory tags) is checked by the validator, whose numbered messages are the retry feedback.
+  - *Rows* (`outputs/exp3/policies.jsonl`) carry the policy, V_int on all 39 items, how many items the default decided, rule counts by provenance, and whether each rule's quote is in D. The December emission run is 54 calls (6 × 3 models × 3 runs), worst case $3.66.
+  - The probe and emission share one job engine (`src/exp3/jobs.ts`) and one set of command-line helpers, so resume, retries, stops, the guard and the budget behave the same in both.
 
 ### Step 7. Scoring (2.5 days)
 - **Create:** `agents/src/exp3/score.ts` and `agents/scripts/score-exp3.ts`. Outputs go to `outputs/exp3/`: a tidy `exp3_long.csv` (person × model × run × item, plus columns `arm`, `kind`, `distance`, `label`, `friction` (nudge), `mentioned`, `S`, `confidenceS`, `A`, `V_probe`, `confidenceAgent`, `V_int`, `V_baseline`, `miss`) and a `summary.csv`.
