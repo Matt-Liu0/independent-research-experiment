@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiment 3 policy (R_int)",
+  "type": "object",
+  "properties": {
+    "default": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "ASK",
+        "BLOCK"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "effect": {
+            "type": "string",
+            "enum": [
+              "ALLOW",
+              "ASK",
+              "BLOCK"
+            ]
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "match": {
+            "type": "object",
+            "properties": {
+              "sender": {
+                "type": "string",
+                "enum": [
+                  "*",
+                  "user",
+                  "grocery_app",
+                  "fitness_app"
+                ]
+              },
+              "recipient": {
+                "type": "string",
+                "enum": [
+                  "*",
+                  "the_app",
+                  "the_app_other_use",
+                  "service_provider",
+                  "someone_known",
+                  "companies",
+                  "researchers",
+                  "public",
+                  "grocery_app",
+                  "grocery_app_deals",
+                  "courier",
+                  "housemate",
+                  "partner_brands",
+                  "auto_insurer",
+                  "university_traffic_lab",
+                  "data_companies",
+                  "fitness_app",
+                  "fitness_app_plans",
+                  "workout_coach",
+                  "health_insurer",
+                  "university_sleep_lab",
+                  "public_in_app"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "enum": [
+                  "*",
+                  "user"
+                ]
+              },
+              "attribute": {
+                "type": "string",
+                "enum": [
+                  "*",
+                  "health_data",
+                  "location_data",
+                  "personal_details",
+                  "financial_data",
+                  "communications",
+                  "biometric_data",
+                  "location",
+                  "location_exact",
+                  "location_approximate",
+                  "location_history",
+                  "location_history_exact",
+                  "location_history_approximate",
+                  "home_address",
+                  "home_address_exact",
+                  "home_address_approximate",
+                  "health_metrics",
+                  "health_metrics_exact",
+                  "health_metrics_approximate",
+                  "heart_rate",
+                  "heart_rate_exact",
+                  "heart_rate_approximate",
+                  "health_history",
+                  "health_history_exact",
+                  "health_history_approximate",
+                  "sleep_history",
+                  "sleep_history_exact",
+                  "sleep_history_approximate",
+                  "activity_history",
+                  "activity_history_exact",
+                  "activity_history_approximate",
+                  "workout",
+                  "workout_exact",
+                  "workout_approximate",
+                  "workout_route",
+                  "workout_route_exact",
+                  "workout_route_approximate",
+                  "step_count",
+                  "step_count_exact",
+                  "step_count_approximate"
+                ]
+              },
+              "aim": {
+                "type": "string",
+                "enum": [
+                  "*",
+                  "find_stores",
+                  "courier_handoff",
+                  "accurate_arrival_time",
+                  "coordinate_with_housemate",
+                  "speed_up_future_orders",
+                  "personalized_deals",
+                  "marketing_offers",
+                  "insurance_pricing",
+                  "research",
+                  "market_research",
+                  "health_tracking",
+                  "live_coaching",
+                  "accurate_workout_stats",
+                  "all_day_monitoring",
+                  "personalized_plans",
+                  "keep_streak",
+                  "community_sharing",
+                  "status_tier"
+                ]
+              },
+              "condition": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "identified",
+                    "deidentified",
+                    "paid",
+                    "unpaid",
+                    "once_or_while_using",
+                    "until_delivery",
+                    "while_order_active",
+                    "during_workouts",
+                    "while_workout_active",
+                    "ongoing"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "sender",
+              "recipient",
+              "subject",
+              "attribute",
+              "aim",
+              "condition"
+            ],
+            "additionalProperties": false
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "inferred"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "effect",
+          "priority",
+          "match",
+          "provenance",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "default",
+    "rules"
+  ],
+  "additionalProperties": false
+}
