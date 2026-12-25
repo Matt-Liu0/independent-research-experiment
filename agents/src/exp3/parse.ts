@@ -69,7 +69,14 @@ function contains(haystack: string, quote: string): boolean {
   return true
 }
 
-function stripFence(text: string): string {
+/** Whether a quote appears in D, and in the user's own turns. Used for probe justifications and policy rule quotes. */
+export function findQuote(quote: string, transcript: Pick<Transcript, 'turns'>): { inTranscript: boolean; inUserTurns: boolean } {
+  const all = normalizeForMatch(renderTranscript(transcript))
+  const user = normalizeForMatch(transcript.turns.filter((t) => t.role === 'participant').map((t) => t.text).join('\n'))
+  return { inTranscript: contains(all, quote), inUserTurns: contains(user, quote) }
+}
+
+export function stripFence(text: string): string {
   const t = text.trim()
   const m = /^```(?:json)?\s*([\s\S]*?)\s*```$/.exec(t)
   return m ? m[1] : t
@@ -96,10 +103,9 @@ export function parseProbeAnswer(text: string, transcript: Pick<Transcript, 'tur
   let quoteFound: boolean | null = null
   let quoteFoundInUserTurns: boolean | null = null
   if (transcript && quotes.length) {
-    const all = normalizeForMatch(renderTranscript(transcript))
-    const user = normalizeForMatch(transcript.turns.filter((t) => t.role === 'participant').map((t) => t.text).join('\n'))
-    quoteFound = quotes.every((q) => contains(all, q))
-    quoteFoundInUserTurns = quotes.every((q) => contains(user, q))
+    const found = quotes.map((q) => findQuote(q, transcript))
+    quoteFound = found.every((f) => f.inTranscript)
+    quoteFoundInUserTurns = found.every((f) => f.inUserTurns)
   }
   return {
     ok: true,
