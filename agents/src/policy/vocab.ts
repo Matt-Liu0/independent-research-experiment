@@ -135,6 +135,12 @@ export const ATTRIBUTE_TERMS: Term[] = [
   ]),
 ]
 export const AIM_TERMS: Term[] = terms(AIM)
+
+/** The general terms a rule may use beyond `*`: recipient types and information categories (Dec 25, 2026). */
+export const GENERAL_TERMS = {
+  recipient: Object.values(RECIPIENT_TYPE).map((t) => t.id),
+  attribute: Object.values(CATEGORY).map((t) => t.id),
+} as const satisfies Record<'recipient' | 'attribute', readonly string[]>
 export const CONDITION_TERMS: Term[] = [...terms(IDENTITY), ...terms(PAYMENT), ...terms(TEMPORAL)]
 
 export const VOCABULARY = {
