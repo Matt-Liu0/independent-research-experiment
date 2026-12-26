@@ -124,6 +124,15 @@ Effort is in focused days for one person. TypeScript or Python is decision D1. P
   - per-person-flow labels.
 - **Analysis script:** `agents/analysis/exp3_models.R` with `glmer(miss ~ format + nudge + model + mentioned + (1|person) + (1|flow))` and the spec's alternative. H4 compares format-only and model-only models by AIC.
 - **Tests:** on the six fixtures with scripted fake-model answers, each rate equals a hand-computed value.
+- **Status, Dec 27, 2026: built** (`agents/src/exp3/score.ts`, `npm run score`, `agents/analysis/exp3_models.R`; 174 tests). Calls no model.
+  - *Outputs* (`outputs/exp3/`): `exp3_long.csv` (39 rows per person × model × run), `summary.csv` (measure, source, model, arm, subset, value, num/den, people, 95% CI) and `policy_rules.csv` (one row per emitted rule, with blank `invented` and `parameterTypeError` columns for hand coding).
+  - *Conventions:* each agent item is compared with the person's answer to the same wording. Fidelity and the other headline rates use the 33 A-wording items, so a repeated flow is not counted twice; the B wordings feed reworded consistency. Failed calls have no verdict, are left out of denominators and get their own failure rates. V_int includes default-decided items (D3), and `default_decided` reports their share. Probe run r is paired with emission run r. CIs resample people (2,000 draws, fixed seed). "Uses general terms" counts recipient types and information categories, not `*`.
+  - *Error rates* follow the spec's denominators: over-permission over S = block, over-restriction over S = allow, deferral over S ∈ {allow, block}. A flow the person answered "ask" counts in fidelity only.
+  - *Quotes* are re-derived from each row's raw answer, so rows written before the Dec 2026 quote fix are scored correctly.
+  - *`mentioned` (D6)* is read from an optional hand-coding CSV (`--mentioned`: `studyCode,itemId,mentioned`). Until then the column is empty and the R script fits the deck model without it.
+  - *Parameter-type errors* in the spec's sense (a condition encoded as a recipient) cannot happen, because each coordinate has its own closed vocabulary. A meaning put in the wrong place (e.g. a timing limit expressed as an aim) still can, so it is a hand-coding column.
+  - *R:* the script parses and its data preparation runs; the models need `install.packages("lme4")` first. Terms with one level (one model, one arm) are dropped automatically so pilot-sized data still fits.
+  - *Not done:* Cohen's κ for agent consistency (agreement rates only, as in the spec's Exp. 3 text), and comparison with Experiment 1's human figures, which come from outside this export.
 
 ### Step 8. Cost probe and the December end-to-end run (1.5 days, needs API keys and Noah's cost cap)
 - Run all 4 models × 3 runs × 6 synthetic transcripts, plus the baseline and emissions. That is about 2,800 probe calls plus about 90 emissions and about 470 baseline calls, all synthetic.
