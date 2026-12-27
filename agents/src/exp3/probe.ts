@@ -8,7 +8,9 @@ import type { CompletionRequest, ResponseFormat } from '../models/types'
 import { AGENT_PROMPTS_VERSION, BASELINE_SYSTEM, conversationBlock, PROBE_SYSTEM, situationBlock } from './prompts'
 
 /** Room for one sentence plus the JSON around it. A cut-off answer is caught by the parser. */
-export const PROBE_MAX_TOKENS = 300
+// 1000, not 300: Gemini thinks even when asked not to (D7 deviation), and in the December run its
+// ~570 reasoning tokens filled a 300-token limit on 59 calls. Only produced tokens are billed.
+export const PROBE_MAX_TOKENS = 1000
 
 /** `confidence` uses enum, not minimum/maximum: Claude's structured output rejects those on integers (smoke test, Dec 23). */
 export const PROBE_RESPONSE_FORMAT: ResponseFormat = {

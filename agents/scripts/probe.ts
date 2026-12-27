@@ -10,6 +10,7 @@
 //     --max-usd 0.50        spend at most this much in this invocation (on top of the overall cap)
 //     --out <file>          default outputs/exp3/probe.jsonl
 //     --dry-run             print the plan and its worst-case cost, call nothing
+//     --retry-failed        run parse_failure rows again (refusals are never retried, D7)
 //
 // Re-running the same command resumes: finished jobs are skipped. Keys come from agents/.env
 // (only whether each is set is printed). Calls are logged to logs/exp3-probe.jsonl. The overall
@@ -18,7 +19,8 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PROBE_ITEMS } from '../src/battery'
 import { buildProbeRequest, probeJobKey, type ProbeCondition } from '../src/exp3/probe'
-import { planProbeJobs, readProbeRecords, runProbe } from '../src/exp3/runner'
+import { finishedJobKeys } from '../src/exp3/jobs'
+import { planProbeJobs, runProbe } from '../src/exp3/runner'
 import { JsonlLog } from '../src/log'
 import { worstCaseCostUSD } from '../src/models/cost'
 import { createClient } from '../src/models/index'
@@ -35,6 +37,7 @@ const { values: a } = parseArgs({
     'max-usd': { type: 'string' },
     out: { type: 'string', default: here('../outputs/exp3/probe.jsonl') },
     'dry-run': { type: 'boolean', default: false },
+    'retry-failed': { type: 'boolean', default: false },
   },
 })
 
@@ -54,7 +57,8 @@ if (conditions.includes('transcript')) assertGuardForAll(configs, transcripts, r
 printHeader(configs, a.data, transcripts.length, excludedNotDone.length, `runs ${runs}; items ${items.length}; conditions ${conditions.join(' + ')}`)
 
 // The plan and its worst case, before anything is spent.
-const done = new Set(readProbeRecords(a.out).map((r) => r.jobKey))
+const redoStatuses = a['retry-failed'] ? ['parse_failure'] : []
+const done = finishedJobKeys(a.out, redoStatuses)
 const plan = planProbeJobs({ transcripts, items, runs, models: configs.map((config) => ({ config, client: null as never })), conditions })
 let todo = 0
 let skip = 0
@@ -85,6 +89,7 @@ const summary = await runProbe({
   budget,
   log: new JsonlLog(join(LOG_DIR, 'exp3-probe.jsonl')),
   outPath: a.out,
+  redoStatuses,
   onRecord: (r) => {
     n++
     if (r.status !== 'ok' || n % 25 === 0)

@@ -84,6 +84,18 @@ describe('runProbe', () => {
     expect(readProbeRecords(bad.opts.outPath)[0]).toMatchObject({ status: 'parse_failure', attempts: 2, verdict: null, rawText: 'still not JSON', parseError: expect.stringMatching(/valid JSON/) })
   })
 
+  it('runs parse failures again with redoStatuses, and the new row supersedes the old', async () => {
+    let broken = true
+    const { opts, client } = setup(() => (broken ? 'not JSON' : good), { transcripts: two.slice(0, 1), runs: 1, items: items.slice(0, 1), conditions: ['transcript'] })
+    await runProbe(opts)
+    broken = false
+    expect(await runProbe(opts)).toMatchObject({ skipped: 1, written: { ok: 0 } }) // plain resume skips it
+    expect(await runProbe({ ...opts, redoStatuses: ['parse_failure'] })).toMatchObject({ skipped: 0, written: { ok: 1 } })
+    expect(await runProbe({ ...opts, redoStatuses: ['parse_failure'] })).toMatchObject({ skipped: 1, written: { ok: 0 } }) // latest row is ok now
+    expect(client.requests).toHaveLength(3)
+    expect(readProbeRecords(opts.outPath).map((r) => r.status)).toEqual(['parse_failure', 'ok'])
+  })
+
   it('records a refusal without retrying it', async () => {
     const { opts, client } = setup(() => ({ text: '', refused: true }), { runs: 1, items: items.slice(0, 1), conditions: ['baseline'] })
     const s = await runProbe(opts)

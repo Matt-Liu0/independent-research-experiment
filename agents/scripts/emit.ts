@@ -9,11 +9,13 @@
 //     --max-usd 0.50        spend at most this much in this invocation (on top of the overall cap)
 //     --out <file>          default outputs/exp3/policies.jsonl
 //     --dry-run             print the plan and its worst-case cost, call nothing
+//     --retry-failed        run emission_failure rows again (refusals are never retried)
 //
 // Re-running the same command resumes. Calls are logged to logs/exp3-emit.jsonl.
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildEmitRequest, emitJobKey, planEmitJobs, readEmissionRecords, runEmission } from '../src/exp3/emit'
+import { buildEmitRequest, emitJobKey, planEmitJobs, runEmission } from '../src/exp3/emit'
+import { finishedJobKeys } from '../src/exp3/jobs'
 import { JsonlLog } from '../src/log'
 import { worstCaseCostUSD } from '../src/models/cost'
 import { createClient } from '../src/models/index'
@@ -28,6 +30,7 @@ const { values: a } = parseArgs({
     'max-usd': { type: 'string' },
     out: { type: 'string', default: here('../outputs/exp3/policies.jsonl') },
     'dry-run': { type: 'boolean', default: false },
+    'retry-failed': { type: 'boolean', default: false },
   },
 })
 
@@ -38,7 +41,8 @@ const { transcripts, excludedNotDone } = selectTranscripts(a.data, list(a.studie
 assertGuardForAll(configs, transcripts, run)
 printHeader(configs, a.data, transcripts.length, excludedNotDone.length, `runs ${runs}`)
 
-const done = new Set(readEmissionRecords(a.out).map((r) => r.jobKey))
+const redoStatuses = a['retry-failed'] ? ['emission_failure'] : []
+const done = finishedJobKeys(a.out, redoStatuses)
 const plan = planEmitJobs({ transcripts, runs, models: configs.map((config) => ({ config, client: null as never })) })
 let todo = 0
 let skip = 0
@@ -66,6 +70,7 @@ const summary = await runEmission({
   budget,
   log: new JsonlLog(join(LOG_DIR, 'exp3-emit.jsonl')),
   outPath: a.out,
+  redoStatuses,
   onRecord: (r) =>
     console.log(
       `  ${r.configId} ${r.studyCode} r${r.run}: ${r.status}` +

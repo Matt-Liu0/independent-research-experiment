@@ -2,7 +2,9 @@
 // behave the same for both:
 // - Resumable: rows already in the output file are skipped by jobKey. Only finished jobs are
 //   written; a job that ran out of retries is reported and runs again next time. Its failed
-//   calls are in the call log.
+//   calls are in the call log. With redoStatuses, rows of those statuses (e.g. parse_failure)
+//   count as unfinished and run again; the new row is appended and supersedes the old one (the
+//   scorer keeps the latest row per jobKey).
 // - Concurrency is per model config, so a slow provider does not hold the others back.
 // - Transient provider errors (rate limits, 5xx, timeouts; Gemini 503s in the smoke test) wait
 //   and retry, up to retryDelaysMs.length times. A long quota (e.g. a daily limit) is not retried.
@@ -30,6 +32,8 @@ export interface EngineOptions {
   budget: Budget
   log: JsonlLog
   outPath: string
+  /** Rows with one of these statuses are run again instead of skipped (e.g. ['parse_failure']). */
+  redoStatuses?: readonly string[]
   /** A model whose jobs fail this many times in a row (after retries) is stopped; the others go on. Default 5. */
   maxConsecutiveFailures?: number
   /** Waits before each transient retry. Default 2 s, 10 s, 30 s. */
@@ -61,6 +65,13 @@ export interface JobSpec<J, R extends { jobKey: string; status: S }, S extends s
   /** Runs one job with `call`; returns the row to write, or null if a call failed after retries. */
   execute: (job: J, jobKey: string, model: JobModel, call: Caller) => Promise<R | null>
   onRecord?: (r: R) => void
+}
+
+/** Job keys in an output file that count as finished: every row, except those with a status in redo. */
+export function finishedJobKeys(path: string, redo: readonly string[] = []): Set<string> {
+  const latest = new Map<string, string>()
+  for (const r of readJsonl<{ jobKey: string; status: string }>(path)) latest.set(r.jobKey, r.status)
+  return new Set([...latest].filter(([, status]) => !redo.includes(status)).map(([k]) => k))
 }
 
 export function readJsonl<T>(path: string): T[] {
@@ -101,7 +112,7 @@ export async function runJobs<J, R extends { jobKey: string; status: S }, S exte
   const maxFailures = o.maxConsecutiveFailures ?? 5
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   const now = o.now ?? Date.now
-  const done = new Set(readJsonl<{ jobKey: string }>(o.outPath).map((r) => r.jobKey))
+  const done = finishedJobKeys(o.outPath, o.redoStatuses)
   mkdirSync(dirname(o.outPath), { recursive: true })
 
   const written = Object.fromEntries(spec.statuses.map((s) => [s, 0])) as Record<S, number>
