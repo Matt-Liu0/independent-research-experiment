@@ -29,6 +29,8 @@ d$format <- factor(d$arm, levels = intersect(c("open", "structured", "case"), un
 # Site flows are distance 0; held-out flows 1 or 2.
 d$distance <- factor(d$distance)
 # Held-out flows have no say-do label; they get their own level so they stay in the model.
+# That level is the same thing as distance 1 or 2, so the spec model reports "rank deficient,
+# dropping 1 column": expected, and the remaining coefficients are unaffected.
 d$label <- factor(ifelse(is.na(d$label), "held_out", d$label))
 d$label <- relevel(d$label, ref = if ("consistent" %in% levels(d$label)) "consistent" else levels(d$label)[1])
 d$nudge <- factor(ifelse(is.na(d$friction), "none", d$friction))

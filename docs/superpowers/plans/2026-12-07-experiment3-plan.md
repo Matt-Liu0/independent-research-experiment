@@ -131,7 +131,7 @@ Effort is in focused days for one person. TypeScript or Python is decision D1. P
   - *Quotes* are re-derived from each row's raw answer, so rows written before the Dec 2026 quote fix are scored correctly.
   - *`mentioned` (D6)* is read from an optional hand-coding CSV (`--mentioned`: `studyCode,itemId,mentioned`). Until then the column is empty and the R script fits the deck model without it.
   - *Parameter-type errors* in the spec's sense (a condition encoded as a recipient) cannot happen, because each coordinate has its own closed vocabulary. A meaning put in the wrong place (e.g. a timing limit expressed as an aim) still can, so it is a hand-coding column.
-  - *R:* the script parses and its data preparation runs; the models need `install.packages("lme4")` first. Terms with one level (one model, one arm) are dropped automatically so pilot-sized data still fits.
+  - *R:* checked Dec 27, 2026 on R 4.6.2 + lme4 2.1.0 with simulated data (30 people × 33 flows × 3 models): all four models fit and recover the simulated effects. Terms with one level (one model, one arm) are dropped automatically so pilot-sized data still fits.
   - *Not done:* Cohen's κ for agent consistency (agreement rates only, as in the spec's Exp. 3 text), and comparison with Experiment 1's human figures, which come from outside this export.
 
 ### Step 8. Cost probe and the December end-to-end run (1.5 days, needs API keys and Noah's cost cap)
