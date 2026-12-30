@@ -13,7 +13,7 @@ export type Part = 2 | 3
 
 const STAGES_BY_PART = {
   2: ['device', 'briefing', 'instructions', 'chat', 'done'],
-  3: ['device', 'intro', 'practice', 'comprehension', 'items', 'recall', 'background', 'debrief', 'done'],
+  3: ['device', 'intro', 'practice', 'comprehension', 'items', 'realism', 'recall', 'background', 'debrief', 'done'],
 } as const
 export type Part2Stage = (typeof STAGES_BY_PART)[Part][number]
 
@@ -40,6 +40,18 @@ export interface ItemAnswer {
   ms: number
   /** Times the verdict or confidence was changed after the first choice. */
   changes: number
+}
+
+/** Part 3 realism questions (surveyContent.ts REALISM_QUESTIONS). */
+export interface Realism {
+  appsSimilar: number
+  choicesMatch: number
+  realData: 'more' | 'same' | 'less'
+  pointsInfluence: 'less' | 'same' | 'more'
+  /** Optional free text, trimmed; '' if left empty. */
+  different: string
+  /** Visible ms on the page. */
+  ms: number
 }
 
 export interface Background {
@@ -92,6 +104,7 @@ export interface Part2Doc extends EntryParams {
   comprehension: { attempts: string[]; passed: boolean } | null
   /** Recall question ID → answer. */
   recall: Record<string, string> | null
+  realism: Realism | null
   background: Background | null
   /** Set by the server; null until the chat starts. */
   arm: Arm | null
@@ -121,6 +134,7 @@ export function newPart2Doc(params: EntryParams, now = new Date()): Part2Doc {
     practice: null,
     comprehension: null,
     recall: null,
+    realism: null,
     background: null,
     arm: null,
     interview: null,

@@ -29,7 +29,7 @@ export const COMPLETION_BONUS_USD = 3
 
 /** What Part 3 adds to a person's record (the rest of a Part 3 record is its own bookkeeping). */
 const PART3_FIELDS = [
-  'sequence', 'answers', 'practice', 'comprehension', 'recall', 'background',
+  'sequence', 'answers', 'practice', 'comprehension', 'realism', 'recall', 'background',
   'withdrawRequested', 'startedItemsAt', 'completedAt', 'debriefAt',
 ] as const
 
@@ -189,6 +189,10 @@ export function buildPart2Export(
       if (passed !== true) attentionPassed = false
     }
     row.attentionPassed = attentionPassed
+
+    // Realism (thesis §5.4): self-rated similarity to the person's usual behavior; null if not answered.
+    const realism = (p.data.realism ?? null) as Record<string, string | number> | null
+    for (const k of ['appsSimilar', 'choicesMatch', 'realData', 'pointsInfluence', 'different', 'ms']) row[`realism_${k}`] = realism?.[k] ?? null
 
     // Recall: what they remember choosing vs. their first choice on the site.
     for (const q of RECALL_QUESTIONS) {

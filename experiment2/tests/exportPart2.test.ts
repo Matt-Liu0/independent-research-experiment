@@ -51,6 +51,7 @@ const part3Raw = [
         attention_1: answer('attention_1', null, 18, 'block', 3),
         attention_2: answer('attention_2', null, 36, 'block', 2),
       },
+      realism: { appsSimilar: 4, choicesMatch: 2, realData: 'less', pointsInfluence: 'same', different: 'I usually say no.', ms: 21000 },
       recall: { recall_store_location: 'once', recall_sam_share: 'live_location', recall_data_partners: 'dont_remember' },
       background: { iuipc: [7, 6, 5, 4, 4, 4, 1, 2, 3, 4], ageRange: '25–34', gender: null, aiUse: 'Never' },
     },
@@ -72,6 +73,10 @@ describe('Part 2 export', () => {
     expect(row).toMatchObject({ attention_1_passed: true, attention_2_passed: false, attentionPassed: false, comprehensionPassed: true })
     expect(row).toMatchObject({ recall_store_location_correct: true, recall_sam_share_correct: false, recall_data_partners_correct: null })
     expect(row).toMatchObject({ iuipc_control: 6, iuipc_awareness: 4, iuipc_collection: 2.5 })
+  })
+
+  it('exports the realism answers, folded in from Part 3', () => {
+    expect(row).toMatchObject({ realism_appsSimilar: 4, realism_choicesMatch: 2, realism_realData: 'less', realism_pointsInfluence: 'same', realism_different: 'I usually say no.', realism_ms: 21000 })
   })
 
   it('gives one row per battery item, with the first-asked verdict, the repeat flags and the site verdict', () => {

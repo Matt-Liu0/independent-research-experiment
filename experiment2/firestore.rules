@@ -143,9 +143,12 @@ service cloud.firestore {
     function validPart2Update() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       let w = request.resource.data.get('writtenInstructions', null);
+      let r = request.resource.data.get('realism', null);
       return !changed.hasAny(['participantCode', 'appVersion', 'createdAt', 'withdrawn', 'arm', 'interview'])
         // The instructions box (D0) keeps at most 1,500 characters, as on the page.
-        && (w == null || (w.text is string && w.text.size() <= 1500));
+        && (w == null || (w.text is string && w.text.size() <= 1500))
+        // The realism free-text box keeps at most 1,000 characters, as on the page.
+        && (r == null || (r.different is string && r.different.size() <= 1000));
     }
 
     match /{col}/{uid} {

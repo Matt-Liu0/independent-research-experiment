@@ -90,6 +90,47 @@ export const IUIPC_ITEMS: { dimension: 'control' | 'awareness' | 'collection'; t
   { dimension: 'collection', text: "I'm concerned that online companies are collecting too much personal information about me." },
 ]
 
+/**
+ * Realism questions (thesis proposal §4.5 and §5.4; added Dec 30, 2026 in answer to the committee's
+ * concern that choices in the study may not reflect people's usual behavior). Asked in Part 3 right
+ * after the situations. Not yet in the IRB proposal's Appendix B: needs an IRB modification before
+ * real participants see it.
+ */
+export interface RealismQuestion {
+  id: 'appsSimilar' | 'choicesMatch' | 'realData' | 'pointsInfluence'
+  text: string
+  /** A 1–5 scale with end labels, or labeled options saved by value. */
+  scale?: { low: string; high: string }
+  options?: { label: string; value: string }[]
+}
+
+export const REALISM_QUESTIONS: RealismQuestion[] = [
+  { id: 'appsSimilar', text: 'How similar did Bramble and Stride feel to apps you use?', scale: { low: 'Not at all similar', high: 'Very similar' } },
+  { id: 'choicesMatch', text: 'How closely did your choices in Bramble and Stride match what you usually do in real apps?', scale: { low: 'Not at all closely', high: 'Very closely' } },
+  {
+    id: 'realData',
+    text: 'If these had been your real apps, with your real data and accounts, would you have chosen differently?',
+    options: [
+      { label: "I'd have shared more", value: 'more' },
+      { label: 'About the same', value: 'same' },
+      { label: "I'd have shared less", value: 'less' },
+    ],
+  },
+  {
+    id: 'pointsInfluence',
+    text: 'Compared with real rewards, how much did the points and coins affect your choices?',
+    options: [
+      { label: 'Less than real rewards would', value: 'less' },
+      { label: 'About the same', value: 'same' },
+      { label: 'More than real rewards would', value: 'more' },
+    ],
+  },
+]
+
+/** The optional free-text follow-up, coded by hand in the analysis. */
+export const REALISM_OPEN = { id: 'different', text: 'Is there anything you did differently from how you usually use apps? (optional)' } as const
+export const MAX_REALISM_CHARS = 1000
+
 export const AGE_RANGES = ['18–24', '25–34', '35–44', '45–54', '55–64', '65 or older', 'Prefer not to say']
 export const GENDERS = ['Woman', 'Man', 'Non-binary', 'Prefer to self-describe', 'Prefer not to say']
 export const AI_USE = ['Never', 'Less than once a month', 'About once a month', 'About once a week', 'Every day or almost every day']

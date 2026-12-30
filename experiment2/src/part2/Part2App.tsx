@@ -8,7 +8,7 @@ import { Comprehension, Intro, Items, Practice, TOTAL_ITEMS } from './Questionna
 import { Instructions } from './Setup'
 import type { Part2StageProps } from './stageProps'
 import type { Part2Store } from './store'
-import { BackgroundSurvey, Recall } from './Surveys'
+import { BackgroundSurvey, Realism, Recall } from './Surveys'
 import { Debrief } from './Wrapup'
 import { nextPart2Stage, type Part2Doc, type Part2Stage, type Part2TimestampField } from './types'
 
@@ -25,6 +25,7 @@ const STAGES: Record<Exclude<Part2Stage, 'device'>, ComponentType<Part2StageProp
   practice: Practice,
   comprehension: Comprehension,
   items: Items,
+  realism: Realism,
   recall: Recall,
   background: BackgroundSurvey,
   debrief: Debrief,
@@ -132,7 +133,7 @@ export function Part2App({ entry, store, interviewer, detect = detectPart2Device
 
 /** Part 3's pages before and after the situations, which count one step each. */
 const BEFORE_ITEMS: Part2Stage[] = ['intro', 'practice', 'comprehension']
-const AFTER_ITEMS: Part2Stage[] = ['recall', 'background', 'debrief']
+const AFTER_ITEMS: Part2Stage[] = ['realism', 'recall', 'background', 'debrief']
 
 /**
  * Percent of Part 3 done, counting every situation as one step, so the bar moves on each page.

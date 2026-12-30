@@ -103,11 +103,16 @@ Main table: `verdicts.csv` (Part 2).
 4. **Model:** `clmm(siteFirstVerdict ~ verdict + siteFriction + (1 | studyCode) + (1 | itemId))`, or a logistic model of `sayDoAgree` on `siteFriction`. Add `confidence` and its interaction with friction for the gap-by-confidence analysis.
 5. **Trace to parameters:** join `battery-codebook.csv` (the `ci_*` columns) by `itemId` and see which recipients, aims or conditions carry the gap.
 6. **Recall check:** `part2-participants.csv` has each recall answer with `<question>_correct`. People who don't remember their choice are a caveat on their say–do rows.
+7. **Realism (thesis §4.5, §7.4; from 0.31.0):** the committee asked whether choices in the study reflect people's usual behavior. `part2-participants.csv` has `realism_appsSimilar` and `realism_choicesMatch` (1–5), `realism_realData` (would have shared more / same / less with real data) and `realism_pointsInfluence` (points mattered less / same / more than real rewards), plus the free text `realism_different`.
+   - Report the distribution of each rating, and code the free text by hand.
+   - Compare the say–do gap between people who rate their choices as similar (`realism_choicesMatch` 4–5) and dissimilar (1–2).
+   - Sensitivity: every main result without people who rate their choices 1–2, as for suspicious participants.
+   - Objective counterpart: the Part 1 settings check (`settings_q2`, `settings_q3`: their own delivery app's location and precise-location setting) against their first choice on `store_location` and `store_precise`. Both are self-reports or one-off settings, so they support realism but cannot establish it (thesis §4.5).
 
 ## 6. Reporting checklist
 
 - Numbers of people at each step: arrived, consented, finished Part 1, finished Part 2, excluded (by rule), analyzed.
-- Every main result with and without suspicious participants.
+- Every main result with and without suspicious participants, and with and without people who rate their choices as unlike their real-app behavior (`realism_choicesMatch` 1–2).
 - Assignment balance: counts per `pattern` and `appOrder` (should be within 1 of each other).
 - Missing-data table: `status` counts per flow.
 - `appVersion`: if it changed during data collection, check results by version (`CHANGELOG.md` says what changed).

@@ -9,7 +9,7 @@ import { ATTENTION_ITEMS, BATTERY, REPEATED_ITEMS, getItem } from './items'
 import { slotKey, validSequence } from './order'
 import { Part2App, part3Progress } from './Part2App'
 import { MemoryPart2Store } from './store'
-import { RECALL_QUESTIONS } from './surveyContent'
+import { REALISM_OPEN, REALISM_QUESTIONS, RECALL_QUESTIONS } from './surveyContent'
 import { newPart2Doc, type Part, type Part2Doc } from './types'
 
 // Replies show at once in these tests; the streaming test below sets its own pace.
@@ -150,7 +150,7 @@ describe('Part 2', () => {
     expect(await screen.findByText('Is there anything else I should keep in mind?')).toBeInTheDocument()
   })
 
-  it('Part 3 runs intro → practice → comprehension → 41 items → recall → background → debrief, saving every answer', async () => {
+  it('Part 3 runs intro → practice → comprehension → 41 items → realism → recall → background → debrief, saving every answer', async () => {
     const user = userEvent.setup()
     const { doc, store } = await renderPart2()
     expect(screen.getByRole('heading', { name: 'Part 3: your views' })).toBeInTheDocument()
@@ -174,6 +174,19 @@ describe('Part 2', () => {
     expect(answers[slotKey(first)]).toMatchObject({ position: 1, verdict: 'allow', confidence: 4, changes: 0 })
     for (const a of ATTENTION_ITEMS) expect(answers[a.id]).toMatchObject({ verdict: a.verdict, confidence: a.confidence, wording: null })
     expect(store.events.filter((e) => e.type === 'item' && e.name === 'answered')).toHaveLength(PAGES + 1)
+
+    // Realism questions (thesis §5.4): all four are required, the free text is optional.
+    expect(screen.getByRole('heading', { name: 'Compared with apps you use' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await user.click(within(screen.getByRole('radiogroup', { name: REALISM_QUESTIONS[0].text })).getByRole('radio', { name: '4' }))
+    await user.click(within(screen.getByRole('radiogroup', { name: REALISM_QUESTIONS[1].text })).getByRole('radio', { name: '2' }))
+    await user.click(within(screen.getByRole('radiogroup', { name: REALISM_QUESTIONS[2].text })).getByRole('radio', { name: "I'd have shared less" }))
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await user.click(within(screen.getByRole('radiogroup', { name: REALISM_QUESTIONS[3].text })).getByRole('radio', { name: 'About the same' }))
+    await user.type(screen.getByLabelText(REALISM_OPEN.text), '  I usually say no to location.  ')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(doc().realism).toMatchObject({ appsSimilar: 4, choicesMatch: 2, realData: 'less', pointsInfluence: 'same', different: 'I usually say no to location.' })
+    expect(doc().realism!.ms).toBeGreaterThanOrEqual(0)
 
     expect(screen.getByRole('heading', { name: 'A few questions about Part 1' })).toBeInTheDocument()
     for (const q of RECALL_QUESTIONS) {

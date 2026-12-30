@@ -3,6 +3,11 @@
 Every build participants see has a version (`appVersion` on each record). Bump `version` in `package.json` and add an entry here for any change made once data collection starts.
 
 
+## 0.31.0 (2026-12-30)
+
+- **Realism questions in Part 3** (thesis proposal §4.5 and §5.4), in answer to the committee's concern that choices in the study may not reflect people's usual behavior. A new page right after the situations (stage `realism`, before recall) asks how similar the apps felt to apps they use (1–5), how closely their choices matched what they usually do (1–5), whether they would have shared more, the same or less with their real data and accounts, and whether the points mattered less, the same or more than real rewards would. An optional box asks what they did differently (at most 1,000 characters, also enforced by the rules). Saved as `realism`; exported as `realism_*` columns in `part2-participants.csv`.
+- **Not yet in the IRB proposal's Appendix B:** submit an IRB modification before real participants see this page. Needs a rules deploy along with the hosting deploy.
+
 ## 0.30.0 (2026-11-30)
 
 - **Tester link `/?test=1`** (Part 1): one link the team can share and reopen without a private window. A visit with no code gets a fresh pilot code (`T` + 8 characters, `study/entry.ts` `testerSearch`), which is written into the address so a reload resumes the same session. The store already signs a pilot browser in as a new anonymous user when the code changes. The previous tester's name, app setup and neighborhood, kept on the phone, are cleared (`clearName`, `clearSetup`, `resetArea`). Before this, a shared `?code=…&pilot=1` link showed "You've already started" to anyone after the first person. Participant (`?code=…`) and pilot links behave exactly as before.

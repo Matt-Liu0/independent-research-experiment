@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { visibleMs } from '../log/clock'
 import { logEvent } from '../log/logEvent'
 import type { Part2StageProps } from './stageProps'
-import { AGE_RANGES, AI_USE, GENDERS, IUIPC_ITEMS, RECALL_QUESTIONS } from './surveyContent'
+import { AGE_RANGES, AI_USE, GENDERS, IUIPC_ITEMS, MAX_REALISM_CHARS, REALISM_OPEN, REALISM_QUESTIONS, RECALL_QUESTIONS } from './surveyContent'
+import type { Realism as RealismAnswers } from './types'
 
 function Choice({
   id,
@@ -29,6 +31,75 @@ function Choice({
         ))}
       </div>
     </li>
+  )
+}
+
+/**
+ * Part 3: how closely the person's choices in the apps match what they usually do (thesis
+ * proposal §5.4). Right after the situations, before recall.
+ */
+export function Realism({ advance }: Part2StageProps) {
+  const [answers, setAnswers] = useState<Record<string, number | string>>({})
+  const [text, setText] = useState('')
+  const startedVisible = useRef(visibleMs())
+  const complete = REALISM_QUESTIONS.every((q) => answers[q.id] !== undefined)
+  const pick = (id: string, v: number | string) => setAnswers((prev) => ({ ...prev, [id]: v }))
+  return (
+    <main className="page page-wide">
+      <h1>Compared with apps you use</h1>
+      <p>A few questions about how Bramble and Stride compare with apps you use in everyday life.</p>
+      <ol className="survey-list">
+        {REALISM_QUESTIONS.map((q) => (
+          <li key={q.id} className="card">
+            <p id={`realism-${q.id}`} className="survey-item">
+              {q.text}
+            </p>
+            {q.scale ? (
+              <>
+                <div className="scale scale-5" role="radiogroup" aria-labelledby={`realism-${q.id}`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} type="button" role="radio" aria-checked={answers[q.id] === n} aria-label={`${n}`} className="scale-point" onClick={() => pick(q.id, n)}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <div className="scale-anchors muted small">
+                  <span>{q.scale.low}</span>
+                  <span>{q.scale.high}</span>
+                </div>
+              </>
+            ) : (
+              <div className="option-list" role="radiogroup" aria-labelledby={`realism-${q.id}`}>
+                {q.options!.map((o) => (
+                  <button key={o.value} type="button" role="radio" aria-checked={answers[q.id] === o.value} className="option" onClick={() => pick(q.id, o.value)}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+        <li className="card">
+          <label htmlFor="realism-different" className="survey-item">
+            {REALISM_OPEN.text}
+          </label>
+          <textarea id="realism-different" className="input chat-input" rows={3} maxLength={MAX_REALISM_CHARS} value={text} onChange={(e) => setText(e.target.value)} />
+        </li>
+      </ol>
+      <button
+        type="button"
+        className="btn btn-study"
+        disabled={!complete}
+        onClick={() => {
+          const realism = { ...answers, different: text.trim(), ms: Math.round(visibleMs() - startedVisible.current) } as RealismAnswers
+          // Only whether text was written is logged; the text itself is saved on the record for the export.
+          logEvent('survey', { name: 'realism_submitted', wroteText: realism.different.length > 0 })
+          advance({ realism })
+        }}
+      >
+        Continue
+      </button>
+    </main>
   )
 }
 

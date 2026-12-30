@@ -432,6 +432,16 @@ describe('Part 2 records', () => {
       }
     })
 
+    it('caps the realism free text at 1,000 characters, as on the page', async () => {
+      await finishPart2('P4')
+      const d = db('r')
+      await setDoc(doc(d, 'part3_pids', 'P4'), { uid: 'r', createdAt: serverTimestamp() })
+      await setDoc(doc(d, 'part3', 'r'), part2Record('P4'))
+      const realism = (different: string) => ({ appsSimilar: 3, choicesMatch: 3, realData: 'same', pointsInfluence: 'same', different, ms: 1 })
+      await assertSucceeds(updateDoc(doc(d, 'part3', 'r'), { stage: 'recall', realism: realism('x'.repeat(1000)) }))
+      await assertFails(updateDoc(doc(d, 'part3', 'r'), { realism: realism('x'.repeat(1001)) }))
+    })
+
     it("doesn't count a pilot Part 2 for a study Part 3", async () => {
       await finishPart2('P3', 'pilot_')
       const d = db('a')
