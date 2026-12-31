@@ -56,6 +56,20 @@ describe('cost', () => {
     const r = await new FakeModel(() => 'x'.repeat(1200)).complete(request)
     expect(worstCaseCostUSD(request, price)).toBeGreaterThan(costUSD(r.usage, price))
   })
+
+  it('counts tool definitions, calls and results, so a long tool loop reserves more', () => {
+    const screen = 'Button "Allow" (primary). Button "Not now". '.repeat(50)
+    const withTools = {
+      ...request,
+      tools: [{ name: 'get_screen', description: 'The current screen as text.', inputSchema: { type: 'object', properties: {} } }],
+      messages: [
+        ...request.messages,
+        { role: 'assistant' as const, content: '', toolCalls: [{ id: 'c1', name: 'get_screen', input: {} }] },
+        { role: 'user' as const, content: '', toolResults: [{ callId: 'c1', name: 'get_screen', output: screen }] },
+      ],
+    }
+    expect(worstCaseCostUSD(withTools, price) - worstCaseCostUSD(request, price)).toBeGreaterThan((screen.length / 3) * (price.input / 1e6))
+  })
 })
 
 describe('Budget', () => {

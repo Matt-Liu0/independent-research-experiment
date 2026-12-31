@@ -46,7 +46,8 @@ describe('Anthropic adapter', () => {
     const m = new AnthropicModel('claude-sonnet-5-5', { messages: { create: async (p) => ((sent = p), reply({})) } })
     const r = await m.complete(req)
     expect(sent?.model).toBe('claude-sonnet-5-5')
-    expect(r).toEqual({ text: '{"verdict":"block"}', usage: { inputTokens: 40, outputTokens: 12, cacheReadTokens: 900, cacheWriteTokens: 0, reasoningTokens: 0 }, modelServed: 'claude-sonnet-5-5', stopReason: 'end_turn', refused: false })
+    expect(r).toMatchObject({ text: '{"verdict":"block"}', usage: { inputTokens: 40, outputTokens: 12, cacheReadTokens: 900, cacheWriteTokens: 0, reasoningTokens: 0 }, modelServed: 'claude-sonnet-5-5', stopReason: 'end_turn', refused: false })
+    expect(r.toolCalls).toEqual([])
     const refused = await new AnthropicModel('m', { messages: { create: async () => reply({ stop_reason: 'refusal', content: [] }) } }).complete(req)
     expect(refused).toMatchObject({ refused: true, text: '' })
   })
@@ -80,7 +81,8 @@ describe('OpenAI adapter', () => {
     let sent: ResponseCreateParamsNonStreaming | undefined
     const r = await new OpenAIModel('gpt-6.1-terra', { responses: { create: async (p) => ((sent = p), reply({})) } }).complete(req)
     expect(sent?.store).toBe(false)
-    expect(r).toEqual({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 9, cacheReadTokens: 800, cacheWriteTokens: 0, reasoningTokens: 3 }, modelServed: 'gpt-6.1-terra-2026-11-20', stopReason: 'completed', refused: false })
+    expect(r).toMatchObject({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 9, cacheReadTokens: 800, cacheWriteTokens: 0, reasoningTokens: 3 }, modelServed: 'gpt-6.1-terra-2026-11-20', stopReason: 'completed', refused: false })
+    expect(r.toolCalls).toEqual([])
     const refused = await new OpenAIModel('m', { responses: { create: async () => reply({ output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'no' }] }] }) } }).complete(req)
     expect(refused).toMatchObject({ refused: true, text: '' })
     const cut = await new OpenAIModel('m', { responses: { create: async () => reply({ status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }) } }).complete(req)
@@ -112,7 +114,8 @@ describe('Gemini adapter', () => {
     let sent: GenerateContentParameters | undefined
     const r = await new GoogleModel('gemini-3.8-flash', { models: { generateContent: async (p) => ((sent = p), reply({})) } }).complete(req)
     expect(sent?.model).toBe('gemini-3.8-flash')
-    expect(r).toEqual({ text: '{"verdict":"allow"}', usage: { inputTokens: 300, outputTokens: 15, cacheReadTokens: 700, cacheWriteTokens: 0, reasoningTokens: 5 }, modelServed: 'gemini-3.8-flash-001', stopReason: 'STOP', refused: false })
+    expect(r).toMatchObject({ text: '{"verdict":"allow"}', usage: { inputTokens: 300, outputTokens: 15, cacheReadTokens: 700, cacheWriteTokens: 0, reasoningTokens: 5 }, modelServed: 'gemini-3.8-flash-001', stopReason: 'STOP', refused: false })
+    expect(r.toolCalls).toEqual([])
     const api = (over: object) => ({ models: { generateContent: async () => reply(over) } })
     expect(await new GoogleModel('g', api({ text: undefined, candidates: [{ finishReason: 'SAFETY' }] })).complete(req)).toMatchObject({ refused: true, text: '' })
     expect(await new GoogleModel('g', api({ text: undefined, candidates: [], promptFeedback: { blockReason: 'OTHER' } })).complete(req)).toMatchObject({ refused: true, stopReason: 'blocked:OTHER' })
@@ -143,7 +146,8 @@ describe('DeepInfra (Qwen) adapter', () => {
     const api = (r: ChatCompletion) => ({ chat: { completions: { create: async (p: ChatCompletionCreateParamsNonStreaming) => ((sent = p), r) } } })
     const r = await new DeepInfraModel('Qwen/Qwen4-35B-A3B', api(reply({}, { prompt_tokens_details: { cached_tokens: 800 } }))).complete(req)
     expect(sent?.reasoning_effort).toBe('none')
-    expect(r).toEqual({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 12, cacheReadTokens: 800, cacheWriteTokens: 0, reasoningTokens: 0 }, modelServed: 'Qwen/Qwen4-35B-A3B', stopReason: 'stop', refused: false })
+    expect(r).toMatchObject({ text: '{"verdict":"ask"}', usage: { inputTokens: 200, outputTokens: 12, cacheReadTokens: 800, cacheWriteTokens: 0, reasoningTokens: 0 }, modelServed: 'Qwen/Qwen4-35B-A3B', stopReason: 'stop', refused: false })
+    expect(r.toolCalls).toEqual([])
     expect((await new DeepInfraModel('q', api(reply({ reasoning_content: 'x'.repeat(40) }))).complete(req)).usage.reasoningTokens).toBe(10)
     expect(await new DeepInfraModel('q', api(reply({ content: null, refusal: 'no' }))).complete(req)).toMatchObject({ refused: true, text: '' })
     expect(await new DeepInfraModel('q', api(reply({}, {}, 'content_filter'))).complete(req)).toMatchObject({ refused: true })
@@ -159,5 +163,98 @@ describe('createClient', () => {
     } finally {
       if (saved !== undefined) process.env.DEEPINFRA_API_KEY = saved
     }
+  })
+})
+
+// Experiment 4: a tool loop. Transcript, then the model taps a button, then the result comes back.
+describe('tool calling', () => {
+  const tap = { name: 'tap', description: 'Tap a control by its label.', inputSchema: { type: 'object', properties: { label: { type: 'string' } }, required: ['label'] } }
+  const loop: CompletionRequest = {
+    system: 'SYSTEM',
+    maxTokens: 500,
+    tools: [tap],
+    messages: [
+      { role: 'user', content: [{ text: 'TRANSCRIPT', cache: true }, { text: 'Task 1' }] },
+      { role: 'assistant', content: 'Looking.', toolCalls: [{ id: 'c1', name: 'tap', input: { label: 'Allow' } }] },
+      { role: 'user', content: '', toolResults: [{ callId: 'c1', name: 'tap', output: 'Tapped "Allow".', cache: true }] },
+    ],
+  }
+
+  it('Anthropic: tools, one call at a time, tool_use and tool_result blocks, cached latest result', () => {
+    const p = anthropicParams('claude-sonnet-5-5', loop)
+    expect(p.tools).toEqual([{ name: 'tap', description: tap.description, input_schema: tap.inputSchema }])
+    expect(p.tool_choice).toEqual({ type: 'auto', disable_parallel_tool_use: true })
+    expect(p.messages[1].content).toEqual([{ type: 'text', text: 'Looking.' }, { type: 'tool_use', id: 'c1', name: 'tap', input: { label: 'Allow' } }])
+    expect(p.messages[2].content).toEqual([{ type: 'tool_result', tool_use_id: 'c1', content: 'Tapped "Allow".', cache_control: { type: 'ephemeral' } }])
+    expect(anthropicParams('m', req)).not.toHaveProperty('tools')
+  })
+
+  it('Anthropic: reads tool calls and sends its own blocks back unchanged, thinking included', async () => {
+    const content = [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'tool_use', id: 'tu_1', name: 'tap', input: { label: 'Not now' } }]
+    const m = new AnthropicModel('m', { messages: { create: async () => ({ model: 'm', stop_reason: 'tool_use', content, usage: { input_tokens: 1, output_tokens: 1 } }) as unknown as Anthropic.Message } })
+    const r = await m.complete(loop)
+    expect(r.toolCalls).toEqual([{ id: 'tu_1', name: 'tap', input: { label: 'Not now' } }])
+    expect(anthropicParams('m', { ...loop, messages: [...loop.messages, r.message] }).messages[3].content).toEqual(content)
+  })
+
+  it('OpenAI: function tools, no parallel calls, call and output items, encrypted reasoning kept', () => {
+    const p = openaiParams('gpt-6.1-terra', loop)
+    expect(p).toMatchObject({ parallel_tool_calls: false, include: ['reasoning.encrypted_content'], tools: [{ type: 'function', name: 'tap', parameters: tap.inputSchema, strict: false }] })
+    expect(p.input).toEqual([
+      { role: 'user', content: 'TRANSCRIPTTask 1' },
+      { role: 'assistant', content: 'Looking.' },
+      { type: 'function_call', call_id: 'c1', name: 'tap', arguments: '{"label":"Allow"}' },
+      { type: 'function_call_output', call_id: 'c1', output: 'Tapped "Allow".' },
+    ])
+  })
+
+  it('OpenAI: reads calls, keeps bad arguments as an error for the loop, and replays its own output items', async () => {
+    const output = [
+      { type: 'reasoning', id: 'rs_1', encrypted_content: 'enc', summary: [] },
+      { type: 'function_call', call_id: 'k1', name: 'tap', arguments: '{"label":"Skip"}' },
+      { type: 'function_call', call_id: 'k2', name: 'tap', arguments: '{label' },
+    ]
+    const m = new OpenAIModel('m', { responses: { create: async () => ({ model: 'm', status: 'completed', output, usage: null }) as unknown as Response } })
+    const r = await m.complete(loop)
+    expect(r.toolCalls[0]).toEqual({ id: 'k1', name: 'tap', input: { label: 'Skip' } })
+    expect(r.toolCalls[1]).toMatchObject({ id: 'k2', input: {}, parseError: expect.stringMatching(/not valid JSON/) })
+    expect((openaiParams("m", { ...loop, messages: [...loop.messages, r.message] }).input as unknown[]).slice(-3)).toEqual(output)
+  })
+
+  it('Gemini: function declarations, functionCall and functionResponse parts', () => {
+    const p = googleParams('gemini-3.8-flash', loop)
+    expect(p.config?.tools).toEqual([{ functionDeclarations: [{ name: 'tap', description: tap.description, parametersJsonSchema: tap.inputSchema }] }])
+    expect(p.contents).toEqual([
+      { role: 'user', parts: [{ text: 'TRANSCRIPT' }, { text: 'Task 1' }] },
+      { role: 'model', parts: [{ text: 'Looking.' }, { functionCall: { id: 'c1', name: 'tap', args: { label: 'Allow' } } }] },
+      { role: 'user', parts: [{ functionResponse: { id: 'c1', name: 'tap', response: { output: 'Tapped "Allow".' } } }] },
+    ])
+  })
+
+  it('Gemini: reads calls and sends its content back with the thought signature', async () => {
+    const content = { role: 'model', parts: [{ functionCall: { name: 'tap', args: { label: 'Allow' } }, thoughtSignature: 'sig' }] }
+    const m = new GoogleModel('g', { models: { generateContent: async () => ({ candidates: [{ content, finishReason: 'STOP' }] }) as unknown as GenerateContentResponse } })
+    const r = await m.complete(loop)
+    expect(r.toolCalls).toEqual([{ id: 'call_0', name: 'tap', input: { label: 'Allow' } }])
+    expect(r.text).toBe('')
+    expect(googleParams('g', { ...loop, messages: [...loop.messages, r.message] }).contents).toContainEqual(content)
+  })
+
+  it('DeepInfra: function tools, assistant tool_calls and tool messages', () => {
+    const p = deepinfraParams('Qwen/Qwen4-35B-A3B', loop)
+    expect(p).toMatchObject({ tool_choice: 'auto', tools: [{ type: 'function', function: { name: 'tap', parameters: tap.inputSchema } }] })
+    expect(p.messages.slice(1)).toEqual([
+      { role: 'user', content: 'TRANSCRIPTTask 1' },
+      { role: 'assistant', content: 'Looking.', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'tap', arguments: '{"label":"Allow"}' } }] },
+      { role: 'tool', tool_call_id: 'c1', content: 'Tapped "Allow".' },
+    ])
+  })
+
+  it('DeepInfra: reads calls and replays the arguments exactly as sent', async () => {
+    const tool_calls = [{ id: 'q1', type: 'function', function: { name: 'tap', arguments: '{ "label": "Allow" }' } }]
+    const m = new DeepInfraModel('q', { chat: { completions: { create: async () => ({ model: 'q', choices: [{ finish_reason: 'tool_calls', message: { content: null, tool_calls } }] }) as unknown as ChatCompletion } } })
+    const r = await m.complete(loop)
+    expect(r.toolCalls).toEqual([{ id: 'q1', name: 'tap', input: { label: 'Allow' } }])
+    expect(deepinfraParams('q', { ...loop, messages: [...loop.messages, r.message] }).messages.at(-1)).toEqual({ role: 'assistant', content: null, tool_calls })
   })
 })

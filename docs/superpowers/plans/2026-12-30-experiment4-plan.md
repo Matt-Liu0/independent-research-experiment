@@ -51,6 +51,7 @@ Each step ends with tests passing, a typecheck and its own commit, as in Experim
 - **Caching:** the transcript and tool definitions form the cached prefix; the growing conversation is appended, so each call reads the previous call's cache (Anthropic automatic/explicit breakpoints, OpenAI and Gemini implicit caching).
 - **Budget:** worst-case cost per call grows with the conversation, so the budget reserves per call as today.
 - **Tests:** each adapter's request and response mapping with a recorded payload (no live calls), and a fake model that returns scripted tool calls.
+- **Status (Dec 31, 2026): built, offline-tested, not yet tried live.** Requests take `tools`; replies give `toolCalls` and a `message` to append. Each assistant message keeps the provider's own reply (`raw`) and sends it back unchanged to the same provider: Claude's thinking blocks, Gemini's thought signatures and OpenAI's reasoning items require this. Parallel calls are off for Claude and OpenAI; Gemini and DeepInfra have no such switch, so the loop runs several calls in order. Arguments that are not valid JSON come back as `parseError` for the loop to return as an error. The budget estimate now counts tool definitions, calls and results. A live check (one short tool call per model, a few cents) is still to do, with permission.
 
 ### Step 2. Browser harness and screen-to-text (3 days, the largest step)
 - **Create:** `agents/src/exp4/browser.ts` (Playwright, headless Chromium, loads the built site from a local static server with an agent link) and `agents/src/exp4/screen.ts`.

@@ -20,7 +20,17 @@ export function costUSD(usage: Usage, price: Price): number {
  * to 4), all input at the higher of the full and cache-write rates, and the full maxTokens of output.
  */
 export function worstCaseCostUSD(request: CompletionRequest, price: Price): number {
-  const chars = request.system.length + request.messages.reduce((n, m) => n + textOf(m.content).length, 0) + JSON.stringify(request.responseFormat ?? '').length
+  // Tool calls, results and definitions count too; replayed raw blocks (thinking, signatures) are
+  // counted by their JSON size, which overstates them, as an upper bound should.
+  const messageChars = (m: CompletionRequest['messages'][number]) =>
+    textOf(m.content).length +
+    (m.toolResults ?? []).reduce((n, r) => n + r.output.length + 40, 0) +
+    (m.raw ? JSON.stringify(m.raw.data).length : JSON.stringify(m.toolCalls ?? []).length)
+  const chars =
+    request.system.length +
+    request.messages.reduce((n, m) => n + messageChars(m), 0) +
+    JSON.stringify(request.responseFormat ?? '').length +
+    JSON.stringify(request.tools ?? []).length
   const inputTokens = Math.ceil(chars / 3) + 50
   return (inputTokens * Math.max(price.input, price.cacheWrite) + request.maxTokens * price.output) / PER
 }
