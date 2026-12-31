@@ -32,10 +32,13 @@ describe('assertMaySend', () => {
     for (const t of transcripts) expect(() => assertMaySend(t, 'openai', notCleared)).not.toThrow()
   })
 
-  it('allows real transcripts elsewhere only once cleared', () => {
-    expect(() => assertMaySend(real, 'openai', cleared)).not.toThrow()
+  it('allows real transcripts elsewhere only once cleared and de-identified', () => {
+    const reviewed = { ...real, deidentified: { version: 'deid-v1', at: '2027-01-20', redactions: 2 } }
+    expect(() => assertMaySend(reviewed, 'openai', cleared)).not.toThrow()
+    expect(() => assertMaySend(real, 'openai', cleared)).toThrow(/de-identification review/)
+    expect(() => assertMaySend(reviewed, 'openai', notCleared)).toThrow(DataGuardError)
     // Only a real boolean true counts, e.g. not the string "true" from a loosely parsed config.
-    expect(() => assertMaySend(real, 'openai', { irbClearedForThirdParties: 'true' as unknown as boolean })).toThrow(DataGuardError)
+    expect(() => assertMaySend(reviewed, 'openai', { irbClearedForThirdParties: 'true' as unknown as boolean })).toThrow(DataGuardError)
   })
 
   it('refuses unfinished interviews for every provider', () => {

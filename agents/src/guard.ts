@@ -10,8 +10,9 @@ export const FIRST_PARTY_PROVIDER = 'anthropic'
 
 export interface GuardConfig {
   /**
-   * Set to true only once transcripts are de-identified and that is cleared for OpenAI, Google and
-   * the open-weight host (D4). Until then it stays false, and only synthetic transcripts go to them.
+   * Set to true only once sending de-identified transcripts is cleared for OpenAI, Google and the
+   * open-weight host (D4). Until then it stays false, and only synthetic transcripts go to them.
+   * Even when true, a real transcript goes to them only if it carries the `deidentified` mark.
    */
   irbClearedForThirdParties: boolean
 }
@@ -20,7 +21,7 @@ export class DataGuardError extends Error {
   override name = 'DataGuardError'
 }
 
-type GuardedTranscript = Pick<Transcript, 'studyCode' | 'done' | 'synthetic'>
+type GuardedTranscript = Pick<Transcript, 'studyCode' | 'done' | 'synthetic' | 'deidentified'>
 
 /** A self-written test transcript: marked synthetic AND carrying a SYN study code. Both, so one slip isn't enough. */
 export function isSynthetic(t: GuardedTranscript): boolean {
@@ -34,7 +35,12 @@ export function assertMaySend(t: GuardedTranscript, provider: string, config: Gu
   }
   if (provider.trim().toLowerCase() === FIRST_PARTY_PROVIDER) return
   if (isSynthetic(t)) return
-  if (config.irbClearedForThirdParties === true) return
+  if (config.irbClearedForThirdParties === true) {
+    if (t.deidentified) return
+    throw new DataGuardError(
+      `${t.studyCode}: this transcript has not been through the de-identification review (npm run deid), so it may not be sent to "${provider}".`,
+    )
+  }
   throw new DataGuardError(
     `${t.studyCode}: a real participant transcript may not be sent to "${provider}". ` +
       'Only synthetic transcripts go to non-Anthropic providers until de-identification is cleared (irbClearedForThirdParties, plan D4).',

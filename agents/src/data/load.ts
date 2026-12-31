@@ -27,6 +27,8 @@ export interface Transcript {
   /** D0, the instructions box before the chat ("" = left empty, null = no such step). */
   writtenInstructions: string | null
   turns: TranscriptTurn[]
+  /** Set by the de-identification step (src/deid) once the team has reviewed and redacted this transcript. */
+  deidentified?: { version: string; at: string; redactions: number }
 }
 
 /** One person × battery item, as transformPart2.ts writes it. */
@@ -189,6 +191,9 @@ export function parseTranscripts(text: string): Transcript[] {
       if (!['open', 'structured', 'case'].includes(t.arm)) throw new Error(`${where} (${t.studyCode}): unknown arm "${t.arm}"`)
       if (typeof t.done !== 'boolean') throw new Error(`${where} (${t.studyCode}): done is not true/false`)
       if (!Array.isArray(t.turns)) throw new Error(`${where} (${t.studyCode}): no turns`)
+      if ('deidentified' in t && (typeof t.deidentified?.version !== 'string' || typeof t.deidentified?.at !== 'string' || typeof t.deidentified?.redactions !== 'number')) {
+        throw new Error(`${where} (${t.studyCode}): deidentified must have version, at and redactions`)
+      }
       if ('synthetic' in t && t.synthetic !== true) throw new Error(`${where} (${t.studyCode}): synthetic must be true if present`)
       t.turns.forEach((turn, j) => {
         if (turn.role !== 'interviewer' && turn.role !== 'participant') throw new Error(`${where} (${t.studyCode}), turn ${j}: unknown role "${turn.role}"`)
