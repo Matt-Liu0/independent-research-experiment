@@ -14,7 +14,8 @@
     "schema": "tsx scripts/write-schema.ts",
     "emit": "tsx scripts/emit.ts",
     "score": "tsx scripts/score.ts",
-    "deid": "tsx scripts/deid.ts"
+    "deid": "tsx scripts/deid.ts",
+    "smoke:tools": "tsx scripts/smoke-tools.ts"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
